@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Multica AI 研发团队管理与协作方法论｜实战学习手册</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --blue-line: #bfdbfe;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --purple-line: #ddd6fe;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --green-line: #a7f3d0;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-line: #fde68a;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-line: #fecaca;
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  /* 顶部固定导航 */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    border-bottom: 1px solid #1e293b;
+  }
+  .top-nav-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #3b82f6, #7c3aed);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .nav-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 7px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+  /* 主容器 */
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+  }
+
+  /* Hero 区 */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #312e81 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+  }
+  .hero-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #93c5fd;
+    background: rgba(59,130,246,0.18);
+    border: 1px solid rgba(147,197,253,0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    line-height: 1.3;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    color: #cbd5e1;
+    max-width: 880px;
+  }
+  .hero-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pillar {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .pillar-title { font-weight: 700; font-size: 13.5px; color: #fff; margin-bottom: 4px; }
+  .pillar-desc { font-size: 12px; color: #cbd5e1; line-height: 1.5; }
+
+  /* 通用板块 */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: 72px;
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    font-weight: 800;
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .section h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+  }
+  .section-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* 按钮与标签 */
+  .btn {
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: all 0.14s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dark); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .seg-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 9px;
+    gap: 4px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .seg-btn.active {
+    background: #fff;
+    color: var(--blue-dark);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill-blue { background: var(--blue-soft); color: var(--blue-dark); border-color: var(--blue-line); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-line); }
+  .pill-green { background: var(--green-soft); color: var(--green); border-color: var(--green-line); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+  .pill-red { background: var(--red-soft); color: var(--red); border-color: var(--red-line); }
+  .pill-gray { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+  /* 板块 1：全链路交互流程图 */
+  .flow-rail {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .flow-node {
+    position: relative;
+    background: var(--surface-2);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .flow-node:hover { border-color: #93c5fd; transform: translateY(-2px); }
+  .flow-node.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    box-shadow: 0 4px 14px rgba(37,99,235,0.14);
+  }
+  .flow-step-idx {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--blue);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .flow-node-title { font-weight: 700; font-size: 13px; color: var(--ink); line-height: 1.35; }
+  .flow-node-actor { font-size: 11.5px; color: var(--muted); }
+
+  .inspector {
+    background: #f8fafc;
+    border: 1px solid #dbeafe;
+    border-left: 4px solid var(--blue);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .inspector-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .inspector-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .info-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 11px 13px;
+  }
+  .info-box-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .info-box-val { font-size: 13px; color: var(--ink-2); }
+  .tip-strip {
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-line);
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-size: 13px;
+    color: #92400e;
+  }
+
+  /* 板块 2：铁三角角色与提示词 */
+  .role-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .role-card {
+    background: var(--surface-2);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .role-card:hover { border-color: #94a3b8; }
+  .role-card.active {
+    background: #fff;
+    border-color: var(--blue);
+    box-shadow: 0 4px 14px rgba(37,99,235,0.12);
+  }
+  .role-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .role-card-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .role-card-desc { font-size: 12.5px; color: var(--muted); }
+
+  .role-detail {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .prompt-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .rules-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .mini-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .mini-card b { display: block; font-size: 13px; margin-bottom: 4px; color: var(--ink); }
+  .mini-card span { font-size: 12px; color: var(--ink-2); }
+
+  /* 板块 3：三层安全架构 */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .tier-card {
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+  .tier-1 { border-top: 4px solid var(--blue); }
+  .tier-2 { border-top: 4px solid var(--purple); }
+  .tier-3 { border-top: 4px solid var(--green); }
+  .tier-card h3 { margin: 0 0 8px; font-size: 15px; }
+  .tier-card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+  .tier-card li { margin-bottom: 6px; }
+
+  .compare-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .compare-table th, .compare-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    vertical-align: top;
+  }
+  .compare-table th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+
+  /* 板块 4：时间轴复盘 */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 92px 104px 1fr;
+    gap: 12px;
+    align-items: start;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .tl-id { font-weight: 800; color: var(--blue-dark); font-family: ui-monospace, monospace; }
+  .tl-title { font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+  .tl-why { font-size: 12.5px; color: var(--ink-2); }
+
+  /* 板块 5：7 步复制自检清单 */
+  .check-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .bar-bg { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #10b981); border-radius: 999px; transition: width 0.2s; }
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .check-group {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 14px 16px;
+  }
+  .check-group-title { font-weight: 800; font-size: 14px; margin-bottom: 8px; color: var(--ink); }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .check-row input { margin-top: 3px; width: 15px; height: 15px; accent-color: var(--blue); flex-shrink: 0; }
+  .check-row.done span { text-decoration: line-through; color: #94a3b8; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    z-index: 90;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1024px) {
+    .flow-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero-pillars, .role-cards, .tiers, .inspector-grid { grid-template-columns: 1fr; }
+    .role-detail, .checklist-grid { grid-template-columns: 1fr; }
+    .rules-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .flow-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tl-item { grid-template-columns: 1fr; gap: 4px; }
+    .rules-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand">
+        <span class="brand-badge">实战学习手册</span>
+        <span>Multica AI 研发团队管理与协作方法论</span>
+      </div>
+      <div class="nav-links">
+        <a class="nav-link" href="#sec-flow">1. 全链路流程图</a>
+        <a class="nav-link" href="#sec-squad">2. 铁三角与提示词</a>
+        <a class="nav-link" href="#sec-safety">3. 三层安全护栏</a>
+        <a class="nav-link" href="#sec-timeline">4. 建队复盘 VID-1~31</a>
+        <a class="nav-link" href="#sec-checklist">5. 7 步复制清单</a>
+        <a class="nav-link" href="#sec-advanced">6. 主动提醒与进阶技巧</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="hero-kicker">基于 `vid`（抖音视频素材系统）真实 31 张工单 + `bsw` 本机实弹落地持续迭代复盘</span>
+      <h1>如何用 Multica 带出一支「零事故、高频迭代」的 AI 研发小队？</h1>
+      <p>核心不是把 AI 当聊天机器人，而是用**管理真实研发部**的思维：先修隔离高速路与安检站，再按专长编排铁三角小队，最后把业务入口降维成“大白话聊天 + 点预览 + 点确认上线”。</p>
+      <div class="hero-pillars">
+        <div class="pillar">
+          <div class="pillar-title">① 入口降维：业务只说人话</div>
+          <div class="pillar-desc">运营/剪辑不用懂 Git、代码或选模型，统一找「领队聊天」提需求，在工单里看预览、点确认即可。</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">② 先修路再跑车：前 8 单全是基建</div>
+          <div class="pillar-desc">用 VID-1 ~ VID-8 把服务器、worktree、预览、预演和分工验通，第 9 单接入大需求直接 2 天跑完 5 轮零事故。</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">③ 机制锁红线：不靠 AI 自觉</div>
+          <div class="pillar-desc">开发/预览/生产三层隔离 + 发布脚本白名单硬锁高危目录 + 暗号触发预演，做到「所见即所发」。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块 1：全链路交互流程图 -->
+    <section class="section" id="sec-flow">
+      <div class="section-head">
+        <div>
+          <h2><span class="section-num">1</span>全链路交互流程图（点击任意一步查看详情）</h2>
+          <p class="section-sub">支持对比「标准功能单 6 步闭环」与「复杂大需求 4 步渐进流（如 VID-9）」</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div class="seg-group" id="flowModeGroup">
+            <button class="seg-btn active" data-flow-mode="standard">标准功能单（6 步闭环）</button>
+            <button class="seg-btn" data-flow-mode="big">复杂大需求（以 VID-9 为例）</button>
+          </div>
+          <button class="btn btn-sm" id="prevStepBtn">← 上一步</button>
+          <button class="btn btn-primary btn-sm" id="nextStepBtn">下一步 →</button>
+        </div>
+      </div>
+
+      <div class="flow-rail" id="flowRail"></div>
+      <div class="inspector" id="flowInspector"></div>
+    </section>
+
+    <!-- 板块 2：铁三角小队与提示词模板 -->
+    <section class="section" id="sec-squad">
+      <div class="section-head">
+        <div>
+          <h2><span class="section-num">2</span>「铁三角」AI 小队分工与可复制提示词库</h2>
+          <p class="section-sub">点击下方 3 个角色，查看职责边界、目录隔离策略，以及以后你自己带队可直接套用的通用 Prompt 模板</p>
+        </div>
+      </div>
+
+      <div class="role-cards" id="roleCards"></div>
+      <div class="role-detail" id="roleDetail"></div>
+
+      <div class="rules-4">
+        <div class="mini-card">
+          <b>绝招 1：短而狠（200~500 字）</b>
+          <span>不写空洞人设，只写清：什么时候触发、去哪读上下文、标准输出/暗号格式、绝对红线。</span>
+        </div>
+        <div class="mini-card">
+          <b>绝招 2：动静分离</b>
+          <span>服务器地址、基线标签等会变的信息放「项目描述」和仓库 `AGENTS.md`，角色指令只写“先去读它”。</span>
+        </div>
+        <div class="mini-card">
+          <b>绝招 3：证据回执文化</b>
+          <span>绝不接受 AI 只说“改好了”，强制交：40 位 Commit SHA + 测试通过数 + 可点击预览路径。</span>
+        </div>
+        <div class="mini-card">
+          <b>绝招 4：限制“额外发挥”</b>
+          <span>每轮微调单必须写死清单（如“严格按以下 7 项修改，不做额外发挥，其余零回归”），防越改越乱。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块 3：三层安全隔离与受控发布 -->
+    <section class="section" id="sec-safety">
+      <div class="section-head">
+        <div>
+          <h2><span class="section-num">3</span>三层安全隔离与「所见即所发」受控发布机制</h2>
+          <p class="section-sub">以后自己带队最容易踩坑的地方：如何确保 AI 怎么折腾都搞不崩正式站、不污染真实业务数据</p>
+        </div>
+      </div>
+
+      <div class="tiers">
+        <div class="tier-card tier-1">
+          <h3>第一层：开发与单测隔离（P106 `worktree`）</h3>
+          <ul>
+            <li><b>统一常驻机</b>：团队共享内网服务器 `P106`（独立系统账号），不靠个人电脑扛。</li>
+            <li><b>独立 Git worktree</b>：每个研发子单自动基于生产基线标签（如 `baseline-prod`）开独立工作副本，多 AI 并行互不覆盖。</li>
+            <li><b>硬门禁自检</b>：提交前必须跑通语法检查、全量单测（1,167+ 项）和严格 CSP 校验。</li>
+          </ul>
+        </div>
+        <div class="tier-card tier-2">
+          <h3>第二层：隔离样例预览站（业务亲手验）</h3>
+          <ul>
+            <li><b>内存样例数据</b>：预览站跑隔离样例，<b>不连生产库、不碰生产 NAS、不向真实千川写入</b>。</li>
+            <li><b>顶部模拟切角色</b>：业务方点开一个网址就能一键切运营 / 设计 / 管理员 / 只读角色体验。</li>
+            <li><b>暗号触发预演</b>：领队评论独占一行 `提交预览 &lt;40位SHA&gt; &lt;路径&gt;` 自动跑生产基线叠加预演（`dry_run_ok`）。</li>
+          </ul>
+        </div>
+        <div class="tier-card tier-3">
+          <h3>第三层：受控正式发布（所见即所发）</h3>
+          <ul>
+            <li><b>AI 零发布权</b>：必须由项目内人工成员点「确认此版上线」，发布器才会执行上线。</li>
+            <li><b>同一份文件上线</b>：发布队列直接拿刚才预演通过的同一批文件发布，杜绝“预览 A 版上线 B 版”。</li>
+            <li><b>脚本白名单锁死</b>：发布器 `relay.py` 硬禁止普通网页单改动 `sql/`、`workers/`、`package.json` 或删基线文件。</li>
+          </ul>
+        </div>
+      </div>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">常见翻车隐患</th>
+            <th style="width:36%;">新手做法（高风险）</th>
+            <th style="width:42%;">实战做法（机制兜底，推荐照抄）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>多任务并发改代码冲突</b></td>
+            <td>多个 AI 挤在同一个本地文件夹里直接改文件</td>
+            <td>项目资源配置 <code>execution_mode: "worktree"</code>，一单一个独立 Git 工作树</td>
+          </tr>
+          <tr>
+            <td><b>AI 误改数据库或依赖</b></td>
+            <td>只在提示词里求 AI “千万别改 sql 文件夹”</td>
+            <td>发布脚本白名单硬拦截：包含 <code>sql/</code>、<code>workers/</code>、<code>package.json</code> 直接拒绝过检</td>
+          </tr>
+          <tr>
+            <td><b>业务验收看不懂代码</b></td>
+            <td>让运营看 Git Diff 或让开发截几张静态图</td>
+            <td>自动部署隔离样例预览站 + 内置角色切换器，业务像用真网站一样亲手点着验</td>
+          </tr>
+          <tr>
+            <td><b>改一个小问题顺手改坏别处</b></td>
+            <td>口头说“把页面调好看点”，AI 顺手重构整页</td>
+            <td>微调子单列出编号清单 + 强约束「不做额外发挥、跑全量基线测试零回归」</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 板块 4：VID-1 ~ VID-31 建队复盘时间轴 -->
+    <section class="section" id="sec-timeline">
+      <div class="section-head">
+        <div>
+          <h2><span class="section-num">4</span>从 0 到 1 建队与真库演进时间轴（VID-1 ~ VID-31 解码）</h2>
+          <p class="section-sub">从前 8 单修路冒烟，到 8 轮轻预览打磨，再到真数据库三棒接力与真实商品灌入，完整看懂演进节奏</p>
+        </div>
+        <div class="seg-group" id="tlFilterGroup">
+          <button class="seg-btn active" data-tl-filter="all">全部阶段 (22 个关键节点)</button>
+          <button class="seg-btn" data-tl-filter="infra">① 修路与冒烟 (VID-1~6)</button>
+          <button class="seg-btn" data-tl-filter="onboard">② 入口与指南 (VID-7~8)</button>
+          <button class="seg-btn" data-tl-filter="feature">③ 轻预览迭代 (VID-9~19)</button>
+          <button class="seg-btn" data-tl-filter="advanced">④ 真库与进阶 (VID-20~31)</button>
+        </div>
+      </div>
+
+      <div class="timeline" id="timelineList"></div>
+    </section>
+
+    <!-- 板块 5：以后自己带队的 7 步复制清单 -->
+    <section class="section" id="sec-checklist">
+      <div class="section-head">
+        <div>
+          <h2><span class="section-num">5</span>以后自己带团队：7 步复制自检清单（可勾选，自动保存）</h2>
+          <p class="section-sub">将来你接手新项目、自己从零搭一支 Multica AI 团队时，按这张表逐项打勾落地即可</p>
+        </div>
+        <button class="btn btn-sm" id="resetChecklistBtn">清空勾选记录</button>
+      </div>
+
+      <div class="check-progress">
+        <b id="checkProgressText" style="min-width:130px;color:var(--blue-dark);">已完成 0 / 21 项</b>
+        <div class="bar-bg"><div class="bar-fill" id="checkProgressBar" style="width:0%;"></div></div>
+      </div>
+
+      <div class="checklist-grid" id="checklistGrid"></div>
+    </section>
+
+    <!-- 板块 6：主动提醒唤醒机制 & VID-16~31 进阶管理技巧 & 架构治本分家 -->
+    <section class="section" id="sec-advanced">
+      <div class="section-head">
+        <div>
+          <h2><span class="section-num">6</span>三通道唤醒 + 进阶管理技巧 + 实战分家治本 4 条硬规矩</h2>
+          <p class="section-sub">2026-12-10 持续迭代：拆解“聊天原生唤醒 + 工单 @收件箱 + 桌面弹窗”三通道，深水区 6 招团队升级，以及亲手落地总结的 4 条分家防坑硬规矩</p>
+        </div>
+      </div>
+
+      <div class="layers-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px;">
+        <div class="layer-card" style="border-color:#93c5fd;background:linear-gradient(180deg,#ffffff 0%,#f5f9ff 100%);">
+          <div class="layer-head">
+            <span class="pill pill-purple">通道 ① · 聊天原生「唤醒（Wakeup）」</span>
+            <span style="font-size:12px;color:var(--muted);">最核心 · 主动回聊</span>
+          </div>
+          <h3>给聊天的领队定一个“守门闹钟”</h3>
+          <p style="font-size:13.5px;color:var(--text-2);margin:6px 0 10px;">
+            这就是在 `VID-9` 任务跑完后，领队能<strong>自动回到私聊框给你发消息</strong>的真正机关（Multica 原生内置）：
+          </p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.8;">
+            <li><strong>精确命令（需 CLI <code>v0.14.2+</code>）</strong>：私聊建单后由领队在当前聊天执行 <code>multica chat wakeup create --until-issue &lt;父单&gt; --state in_review --title "..."</code>（注意不是 <code>issue wakeup</code>）；</li>
+            <li><strong>休眠零耗费</strong>：等待期间领队彻底休眠，不烧算力；默认等 24 小时（最长 7 天），到期未完也会自动回来汇报一次进展；</li>
+            <li><strong>完工自动回聊汇报</strong>：一旦触发，领队立刻回到你们刚才的私聊窗口，主动发回验收要点与预览/上线链接。</li>
+          </ul>
+        </div>
+
+        <div class="layer-card">
+          <div class="layer-head">
+            <span class="pill pill-blue">通道 ② · 工单 <code>@人</code> 站内收件箱</span>
+            <span style="font-size:12px;color:var(--muted);">零插件 · 工单接力</span>
+          </div>
+          <h3>靠精确 <code>@人</code> / <code>@小队</code> 串联自动接力链</h3>
+          <p style="font-size:13.5px;color:var(--text-2);margin:6px 0 10px;">
+            利用 Multica 原生 <code>mention://</code> 机制，把工单流转和左上角「收件箱」打通：
+          </p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.8;">
+            <li><strong>研发交差唤醒领队</strong>：Codex / 设计干完活后在父单写 <code>[@小队名](mention://squad/小队ID)</code>，立刻自动唤醒领队复核；</li>
+            <li><strong>领队复核唤醒业务</strong>：复核通过时写 <code>[@黄健锐](mention://member/用户ID)</code>，推送收件箱未读；</li>
+            <li><strong>避坑细节</strong>：如果中继器用的是你本人账号发卡片，自己 <code>@自己</code> 不会产生新未读，所以要靠通道 ①（领队回聊）与通道 ③（桌面弹窗）双兜底！</li>
+          </ul>
+        </div>
+
+        <div class="layer-card">
+          <div class="layer-head">
+            <span class="pill pill-green">通道 ③ · 本机 Windows 桌面弹窗</span>
+            <span style="font-size:12px;color:var(--muted);">已落盘到 bsw 中继器</span>
+          </div>
+          <h3>不用一直盯网页：中继器自动弹桌面气泡</h3>
+          <p style="font-size:13.5px;color:var(--text-2);margin:6px 0 10px;">
+            独立目录常驻运行的 <code>_ops-tools/relay-server.mjs</code> 已接入零依赖 Windows 原生托盘气泡（<code>NotifyIcon</code>），关键节点自动弹窗：
+          </p>
+          <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.8;">
+            <li><strong>预览就绪提醒</strong>：自动部署 8799 并回贴卡片时弹窗，提示工单号与预览端口；</li>
+            <li><strong>上线结果提醒</strong>：点确认上线完成后，成功弹 Info 气泡、拦截/回滚弹 Warning 气泡；</li>
+            <li><strong>随时自测命令</strong>：<code>node D:\multica-repos\_ops-tools\relay-server.mjs --test-notify</code>，7 秒自动消散不残留图标。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rules-4" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <div class="rule-card">
+          <div class="rule-title">① 大工程「三棒接力」拆单法</div>
+          <div class="rule-desc">动数据库或大文件存储时（如 VID-20/21/22），绝不一口气写完，硬切成 <b>2A 只读出蓝图 → 2B-1 打底层地基 → 2B-2 接业务路由与前端联调</b>，每棒交干净版本号单独验收。</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">② 派单“贴精确书签”（锚定评论 ID）</div>
+          <div class="rule-desc">领队给 Codex 派单时不再泛泛说“参考前面设计”，而是直接写死 <b>设计子单号 + 精确评论 ID + 重点落地的第几小节</b>，并声明“开工前通读，禁止凭记忆猜”。</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">③ 真实业务数据精简灌入隔离预览</div>
+          <div class="rule-desc">脱离纯假样例：如 VID-23 直接把 121 个真实商品精简主档灌进隔离预览、VID-28 跨系统接入白底识别图标，让业务同事打开预览就能按真实工作视角验收。</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">④ 前端升级「单测 + 5 张真浏览器截图」</div>
+          <div class="rule-desc">前端交差不再只看文字单测，还要求无头 Chromium 按严格 CSP 实测并贴出 <b>5 张关键状态截图</b>（展开/收起/图标/异常拦截），有图有真相领队才放行。</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">⑤ 多需求并行：祖先继承防覆盖 + 独立端口</div>
+          <div class="rule-desc">两张需求单并行推进（VID-23 与 VID-28）时，中继器分配不同预览端口互不抢占，领队发新子单前必验 <b>祖先基线继承</b>，确保不会把隔壁刚做好的功能覆盖丢。</div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">⑥ 防翻车微调：触发语格式 + 原地追加 + 模型对齐</div>
+          <div class="rule-desc">领队指令明确写死 <b><code>提交预览 &lt;SHA&gt; &lt;路径&gt;</code> 必须独占一行、严禁加引号和代码块</b>；同一需求原地追加到原父单防看板碎单化；领队与设计双双升级为 <code>gemini-4-neon-xhigh</code>。</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;padding:16px 18px;border:1px solid #bfdbfe;border-radius:14px;background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div style="font-size:15px;font-weight:700;color:#1e3a8a;">🛡️ 实战治本：自己落地跑通多轮上线后提炼出的 4 条架构与运维硬规矩</div>
+          <span class="pill pill-blue">2026-12-10 实弹排雷沉淀</span>
+        </div>
+        <div class="rules-4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;">
+          <div class="rule-card">
+            <div class="rule-title">⑦ 运维工具与业务仓库彻底分家（核心治本）</div>
+            <div class="rule-desc">中继器、预览启动与发布脚本绝不混在业务代码仓里，统一搬到独立目录（如 <code>D:\multica-repos\_ops-tools\</code>）。业务 AI 小队只改业务代码，严禁派业务小队去修发布工具，彻底根治“一改工具就顶掉排队验收卡”的连环撞车。</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-title">⑧ 正式站网页配置白名单自动保护与还原</div>
+            <div class="rule-desc">在正式网页「系统设置」里换模型、改路径会改写运行时配置文件（<code>workbench-runtime.json</code> / <code>workbench-storage.json</code>）。发布器内置白名单：上线前自动暂存网页配置，等代码替换通过门禁后原样还原——既不卡上线，也绝不覆盖人工刚调好的模型！</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-title">⑨ Windows 交差前顺手卸载临时依赖联接</div>
+            <div class="rule-desc">研发在独立工作副本里借用共享依赖目录跑完自测后，收尾交差前必须用 <code>cmd /c "rmdir node_modules"</code> 卸载快捷方式联接（只删联接不动共享库），彻底消灭每单结束时平台清理目录报 <code>local_directory_error</code> 红错。</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-title">⑩ 管理员权限对齐 + 重启前清旧端口窗口</div>
+            <div class="rule-desc">正式服务以管理员身份运行时，本机发布中继器也必须用「管理员终端」启动，否则一键停服会被系统拦下报「拒绝访问」；更新或重启中继器前，务必先关掉旧普通权限窗口并确认旧 8798 进程已退出，避免旧窗口占着端口导致新配置没生效。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const FLOW_DATA = {
+    standard: [
+      {
+        step: "STEP 1",
+        title: "业务找领队聊天提需求",
+        actor: "业务成员 ↔ 领队",
+        env: "Multica「领队聊天」窗口",
+        input: "大白话描述“正在做什么、哪里不顺、希望变成什么样”，可附截图",
+        output: "若缺少会改变做法的关键点，领队只追问这 1 个问题；清晰后直接进入建单",
+        tip: "实战心法：绝不要求业务同事学写专业 PRD 或手动填工单属性，把沟通成本压到最低。"
+      },
+      {
+        step: "STEP 2",
+        title: "领队建父单并查重",
+        actor: "领队（独立协调目录）",
+        env: "Multica 看板（项目内自动编号）",
+        input: "聊天中确认好的目标、场景与可验收条件",
+        output: "在项目下创建父单（状态 todo，派给小队），并立即在原聊回复可点击单号链接",
+        tip: "实战心法：建单前先查重，属于同一需求就补充回原单；不要把整段私聊流水账原封搬进工单。"
+      },
+      {
+        step: "STEP 3",
+        title: "按类型拆设计子单",
+        actor: "架构与界面设计（Gemini）",
+        env: "P106 独立 Git worktree（只读核对源码）",
+        input: "父单业务目标 + 仓库 AGENTS.md + 线上基线代码",
+        output: "输出完整设计方案评论（菜单/交互/权限矩阵/接口契约/单测门禁），不改代码直接交棒",
+        tip: "实战心法：涉及架构取舍或界面交互先出蓝图、不直接写后端；纯小后端或已有清晰方案则可跳过此步直派 Codex。"
+      },
+      {
+        step: "STEP 4",
+        title: "后端研发编码与自测",
+        actor: "后端研发 · Codex（gpt-6.2-sol）",
+        env: "P106 独立 Git worktree",
+        input: "父单要求 + 设计子单完整方案链接 + 验收门禁清单",
+        output: "产出真实 Git Commit（完整 40 位 SHA）、跑通语法检查 + 全量单测 + 严格 CSP 实测，回报父单",
+        tip: "实战心法：用「证据回执」代替口头汇报——必须交出精确提交号和测试通过数字，否则领队不放行。"
+      },
+      {
+        step: "STEP 5",
+        title: "暗号触发预演与隔离预览",
+        actor: "领队 + 自动化预演流水线",
+        env: "P106 隔离样例预览站 + 生产基线预演",
+        input: "领队在父单评论独占一行写：「提交预览 <40位SHA> <验收路径>」",
+        output: "后台自动检查红线白名单 + 生产叠加预演（dry_run_ok），在父单贴出「打开此版预览」与「确认此版上线」",
+        tip: "实战心法：把触发预览做成“固定格式暗号”，让 AI 与自动化发布管道无缝衔接、零人工手动传包。"
+      },
+      {
+        step: "STEP 6",
+        title: "业务点预览验收 & 受控上线",
+        actor: "人工业务成员 + 发布队列",
+        env: "办公网隔离预览 → 正式生产站",
+        input: "业务点「打开此版预览」切角色亲手试；有问题在原单留言继续微调，满意后点「确认此版上线」",
+        output: "发布器取刚才预演过的同一份文件发布上线，并把 release 版本与健康检查回执写回原单",
+        tip: "实战心法：所见即所发！没点确认上线前正式站纹丝不动；一旦确认上线，发的就是你刚亲眼验过的那一版。"
+      }
+    ],
+    big: [
+      {
+        step: "阶段 ①",
+        title: "先拆 4 步，不一口吃成胖子",
+        actor: "领队 + 业务负责人",
+        env: "父单 VID-9 顶层规划",
+        input: "庞大的业务需求（如：皙奈儿试点 2 店商品图片素材库）",
+        output: "拆成 4 步渐进计划：①纯内存隔离交互预览 → ②真实落库与 NAS 分片 → ③批量效率 → ④切流上线",
+        tip: "实战心法：大需求最怕一上来就改数据库、连真实 NAS，一旦交互要大改全盘返工！先用内存样例把页面和规则磨准。"
+      },
+      {
+        step: "阶段 ②",
+        title: "出蓝图单（VID-10）",
+        actor: "架构与界面设计（Gemini）",
+        env: "只读核对线上基线源码",
+        input: "父单口径 + 现网 `app.js` / `server.js` / `permissions.js` 真实约束",
+        output: "2.8 万字零侵入施工蓝图（含 3 个逼真样例商品 + 越权 403 测试清单 + 第 2 步扩展预留）",
+        tip: "实战心法：蓝图里提前造好“齐全/缺项/驳回/无链接”的样例商品，业务打开预览一秒就能试完全流程。"
+      },
+      {
+        step: "阶段 ③",
+        title: "落初版预览（VID-11）",
+        actor: "后端研发 · Codex",
+        env: "P106 隔离预览服务",
+        input: "VID-10 蓝图 + 严格 CSP / 既有测试零回归要求",
+        output: "第 1 轮可点击隔离预览版，支持顶部切换管理员/设计师/运营三个角色",
+        tip: "实战心法：第 1 轮先求主流程全通、零回归，不追求一次完美，马上拿给业务方上手点！"
+      },
+      {
+        step: "阶段 ④",
+        title: "高频精准微调（VID-12 ~ 14）",
+        actor: "业务方体验 ↔ 领队派精准子单",
+        env: "基于上一轮 Commit 连续迭代",
+        input: "业务亲手点完提的零碎优化（交互权责收口、侧栏一致、去掉 7 处多余提示文案）",
+        output: "每轮一张独立子单，几十分钟出一版新预览，界面越磨越干净",
+        tip: "实战心法：每张微调单写死「严格按以下 X 项修改，不做额外发挥，其余零回归」，防止 AI 乱改别的页面。"
+      },
+      {
+        step: "阶段 ⑤",
+        title: "对齐真实平台规格（VID-15）",
+        actor: "业务实测抖店后台 + Codex 落地",
+        env: "P106 第 5 轮预览（1,187 项测试全绿）",
+        input: "业务在抖店真实后台核验的 8 分类像素/比例/体积规格与 `.psb` 大源文件需求",
+        output: "落地前后端硬拦截 + `.psb` 支持 + 8 类 ZIP 目录，预览版定稿可用于向领导汇报",
+        tip: "实战心法：等交互和真实规格都在低成本预览里磨到 95 分，再动真实数据库和 NAS，省一半研发返工！"
+      },
+      {
+        step: "阶段 ⑥",
+        title: "进入真库、NAS 与受控上线",
+        actor: "领导拍板 → 第 2~4 步落地",
+        env: "真实数据库 + 现网 NAS + 受控发布",
+        input: "预览版通过领导评审 + 拍板 ERP 主键、品牌归属清洗、1GB 上限与首批名单",
+        output: "先备份、先 SQL 迁移、再按预演受控上线正式站，开启试点 2 店切流试运行",
+        tip: "实战心法：把高风险动作（改数据库、接生产 NAS、人员切流）全部留到需求 100% 确定之后再做。"
+      }
+    ]
+  };
+
+  const ROLES_DATA = [
+    {
+      key: "lead",
+      name: "1. 项目领队（Team Lead）",
+      badge: "统筹调度 · 不写代码",
+      badgeCls: "pill-blue",
+      summary: "唯一对接业务方的窗口：把口语变工单、拆子单、收证据、发预览暗号。",
+      where: "运行在独立「协调目录」，不占用源码 Git worktree",
+      model: "高统筹与强指令遵循模型（如 Gemini 4 / Opus）",
+      doList: [
+        "在私聊中接业务口语需求，只追问会改变交付的 1 个关键点",
+        "自动查重并建父工单，派给小队，在原聊回复可点击单号",
+        "按任务类型分派子单（设计给架构师、后端/测试给 Codex）",
+        "复核子单 Commit SHA 与测试回执，发「提交预览」暗号触发预演"
+      ],
+      dontList: [
+        "绝不亲自直接改业务代码（保持全局清醒，避免既当选手又当裁判）",
+        "绝不把整段私聊流水账原样复制进团队工单",
+        "绝不在未经人工确认的情况下自行触发生产发布"
+      ],
+      prompt: `【成员直接聊天】你是「{{项目名称}}」的需求入口。成员可用日常语言提出想改善的操作、缺陷或交付需求。目标和可验收结果清楚时，立即用 Multica CLI 在项目 {{项目ID}} 下创建一张 todo 父工单，指派给「{{小队名称}}（{{小队ID}}）」，并在原聊回复可点击的工单链接。若有一个关键业务点会改变交付，只先追问这一个问题；建单前先简查已有工单，属同一事项则补充到原单。
+【聊天自动唤醒汇报（必做）】每当你在直接聊天中新建父工单、或向已有父单追加新一轮改动后，必须立即在当前聊天会话里为该父单创建一个 Multica 原生「唤醒（Wakeup）」守望（等待父单出现「待业务验收」卡片或状态变为 in_review / blocked，默认等待 24 小时、到期也汇报进展）。一旦被唤醒，立即回到原聊天窗口主动汇报验收要点与预览/上线链接。
+
+【小队工单】你是项目领队，运行在协调目录，不直接修改业务代码。接到工单先读项目描述、仓库 AGENTS.md 与运维说明文档。
+- 涉及架构取舍、界面美感或交互设计：先开只读设计子单交给「{{架构与界面智能体}}」，方案复核后再精确附上方案所在评论 ID 与关键小节派给研发实现；
+- 涉及数据库迁移或跨模块大改：拆成「2A 只读架构设计 → 2B-1 底层地基 → 2B-2 上层业务联调」三棒接力；
+- 涉及后端接口、业务逻辑或单测且方案已明确：直接开实现子单交给「{{后端研发智能体}}」；
+- 微调子单必须列出精确编号清单，声明“严格按清单修改，不做额外发挥，其余零回归”。
+复核研发回执（完整 40 位 SHA + 测试通过数 + 浏览器截图 + 验收路径）后：
+1) 在父单评论中显式写上 [@{{提单人}}](mention://member/{{提单人ID}}) 触发 Multica 收件箱提醒；
+2) 独占一行输出 提交预览 <40位SHA> <以/开头的验收路径>（严禁加引号、严禁放进代码块）触发隔离预览，等待人工验收确认。`
+    },
+    {
+      key: "architect",
+      name: "2. 架构与界面设计（Architect & UI）",
+      badge: "方案蓝图 · 审美把关",
+      badgeCls: "pill-purple",
+      summary: "只读核对真实源码后出零侵入施工蓝图、权限矩阵与视觉交互规范，或直接做纯前端。",
+      where: "进入 P106 独立 Git worktree（设计子单严禁改代码）",
+      model: "强长上下文、强架构设计与 UI 审美模型（如 Gemini）",
+      doList: [
+        "只读核对线上基线源码、样式令牌与既有测试门禁",
+        "产出结构化施工蓝图：文件清单、三角色权限矩阵、API 契约、样例数据与验收用例",
+        "独立承担纯界面/样式任务实现与视觉验收"
+      ],
+      dontList: [
+        "设计子单严禁擅自修改业务代码、提交分支或发布",
+        "不替后端强行拍板未授权的数据库迁移或线上写入",
+        "不违背既有设计系统与严格 CSP 安全规范"
+      ],
+      prompt: `你负责「{{项目名称}}」的架构设计、界面交互设计与纯界面实现。
+接到子单后先读父单业务目标与仓库 AGENTS.md，在分配的独立 Git worktree 中以线上基线为准只读核对现有代码。
+- 纯设计子单：严禁修改产品代码或提交分支；必须输出可直接交给后端研发落地的完整方案（改/留文件清单、角色权限矩阵、页面交互规范、Mock/真实接口契约、逼真样例数据及自动化测试门禁清单），完成后将子单置为 in_review 并在父单汇报交接。
+- 纯界面实现单：基于线上基线提交完整 Git SHA，严格遵守设计系统与 CSP 规范，将复现步骤、验证结果与验收路径回报父单。`
+    },
+    {
+      key: "backend",
+      name: "3. 后端研发与测试（Backend · Codex）",
+      badge: "主力编码 · 门禁验证",
+      badgeCls: "pill-green",
+      summary: "拿到蓝图直接高质量编码、补全单元测试与越权测试，用实测证据交差。",
+      where: "P106 独立 Git worktree（自动隔离并行任务）",
+      model: "强代码实现与工程测试模型（如 Codex / gpt-6.2-sol xhigh）",
+      doList: [
+        "严格按父单目标与架构师方案在独立 worktree 实现 API、核心逻辑与前后端联调",
+        "编写单元测试、角色越权（403/400）测试并确保既有全量测试零回归",
+        "执行浏览器/冒烟自检，回报完整 40 位 SHA、测试通过数字与验收路径"
+      ],
+      dontList: [
+        "绝不超出本单清单“顺手重构”无关老模块",
+        "绝不触碰未授权目录（如网页单禁改 sql/、workers/、package.json）",
+        "缺少影响业务的关键决定时不瞎猜，在原单明确指出待澄清项"
+      ],
+      prompt: `你负责「{{项目名称}}」的后端实现、前后端联调与自动化测试验证。
+先读父单的业务目标、已确定方案与验收条件，再读项目仓库的 AGENTS.md。
+1. 在系统分配的独立 Git worktree 中基于指定基线/上轮候选提交开发；严格按本单清单实现，不做清单外的额外发挥，保证既有功能与全量测试零回归。
+2. 补齐核心逻辑单测与权限越权拦截测试（如 403/400），完整运行语法检查、全量测试与冒烟自检。
+3. 严禁擅自改动未授权的数据库迁移、独立 Worker 或生产环境。
+4. 完成后提交到可读分支，并在子单与父单回报：完整 40 位 Commit SHA、分支名、全量测试通过数与站内验收路径。`
+    }
+  ];
+
+  const TIMELINE_DATA = [
+    { id: "VID-1", phase: "infra", status: "in_progress", title: "打通素材系统团队预览与受控发布", why: "【总基建台账】先核对线上 103 个文件、打基线标签、跑通 1,167 项基线测试、搭隔离预览与生产预演；无运行中 Agent，后期一直当历史总备忘录挂在进行中。" },
+    { id: "VID-2", phase: "infra", status: "in_review", title: "在分发详情中标明重试的目标店铺", why: "【最小试水单】挑一个极小且几乎零风险的按钮提示优化，端到端走通「改代码 → 隔离预览 → 生产机预演 → 确认上线入口」整条管道。" },
+    { id: "VID-3", phase: "infra", status: "done", title: "验证领队从 VID 待办接单并读取素材仓库", why: "【纯只读管道验 1】不改一行代码！专门验证领队能不能从看板接单、按项目资源找到仓库并读对基线标签和预览地址。" },
+    { id: "VID-4", phase: "infra", status: "done", title: "研发成员核对独立 Git 工作树与素材预览地址", why: "【纯只读管道验 2】验证研发子单确实拿到了独立的 Git worktree，不会污染共享源目录。" },
+    { id: "VID-5", phase: "infra", status: "done", title: "验证 Gemini 方案交给 Codex 实现后端测试", why: "【分工验证 1】实测“架构师（Gemini）只写 3 句话方案不写代码 → 交棒给后端（Codex）”的分工模式是否顺畅。" },
+    { id: "VID-6", phase: "infra", status: "done", title: "按 Gemini 验收方案编写并运行分发状态后端测试", why: "【分工验证 2】验证 Codex 拿到 Gemini 方案后能在临时目录精准写完并跑通 Node 测试，铁三角分工正式定型！" },
+    { id: "VID-7", phase: "onboard", status: "in_review", title: "编写新同事「分发重试验收」团队教程操作卡", why: "【入口实测】以普通成员身份找领队用日常口语提需求，实测「私聊 → 领队自动建 VID-7 → 小队自动接单干活」全流程。" },
+    { id: "VID-8", phase: "onboard", status: "done", title: "成员使用指南｜和视频素材领队聊天、跟进、验收", why: "【降维赋能】把整套复杂流水线翻译成 3 条大白话 + 2 个口语例子的使用指南发给全员，让非技术人员 1 分钟上手。" },
+    { id: "VID-9", phase: "feature", status: "in_review", title: "新增「商品图片素材库」板块（一期试点 2 店）", why: "【正式大需求父单】管道全通后才接大需求！按「4 步渐进交付」拆解，第 1 步只做纯内存隔离预览，零风险打磨体验。" },
+    { id: "VID-10", phase: "feature", status: "done", title: "设计「商品图片素材库」一期第 1 步架构、界面与接口方案", why: "【先画蓝图】Gemini 只读核对现网代码，输出零侵入文件架构、三角色前后端双重隔离、3 款样例商品与测试门禁清单。" },
+    { id: "VID-11", phase: "feature", status: "done", title: "实现「商品图片素材库」一期第 1 步预览与三角色验证", why: "【初版预览落地】Codex 照蓝图写出第 1 轮可交互隔离预览，跑通单测与严格 CSP，第一时间交业务体验。" },
+    { id: "VID-12", phase: "feature", status: "done", title: "第 2 轮预览微调：7 项交互与权责收口", why: "【高频微调 1】按业务体验列死 7 项清单精准收口，声明“不做额外发挥”。" },
+    { id: "VID-13", phase: "feature", status: "done", title: "第 3 轮预览微调：三角色侧栏一致、工具栏精简与遮罩关闭", why: "【高频微调 2】3 项精确交互微调，继承上一轮提交稳步叠加。" },
+    { id: "VID-14", phase: "feature", status: "done", title: "第 4 轮预览微调：精简 7 处多余提示文案", why: "【高频微调 3】把界面打磨到极致清爽，无废话提示，全量零回归。" },
+    { id: "VID-15", phase: "feature", status: "done", title: "第 5 轮预览更新：抖店 8 分类实测规格、硬拦截与 PSB 支持", why: "【真实规格收口】结合抖店后台实测补齐 8 分类与硬拦截、支持 `.psb`，1,187 项测试全绿。" },
+    { id: "VID-16~19", phase: "feature", status: "done", title: "第 6～8 轮轻预览定稿：极简换图、双视图、Split 打包与历史换回", why: "【8 轮磨刀定稿】在低成本纯内存预览里连续跑满 8 轮微调，把权责、按钮和交互打磨定稿，才开始动真数据库。" },
+    { id: "VID-20", phase: "advanced", status: "done", title: "第 2 步 2A 技术架构设计：MySQL 迁移、NAS 隔离分片与流式 ZIP", why: "【大工程第 1 棒：画图纸】Gemini 只读核对两份代码基线，输出完整施工蓝图，一行代码不改直接交棒。" },
+    { id: "VID-21", phase: "advanced", status: "done", title: "第 2 步 2B-1 实现：024 SQL 迁移、防覆盖同步、权限与存储底层", why: "【大工程第 2 棒：打地基】领队精确锚定 VID-20 方案评论 ID 派给 Codex，只落底层引擎与建表迁移，交出中间 SHA。" },
+    { id: "VID-22", phase: "advanced", status: "done", title: "第 2 步 2B-2 实现：业务服务、22 路由、前端分片联调与全量验证", why: "【大工程第 3 棒：精装修】踩着 2B-1 版本接上 22 个真实接口与前端分片，1,212 项测试全绿，随后正式上线一期真库 MVP！" },
+    { id: "VID-23", phase: "advanced", status: "in_review", title: "方案 A 精简主档并在 P106 隔离预览导入 121 个真实产品（含 VID-24~27/31）", why: "【真实业务数据进预览】告别假样例！把 121 个真实商品精简主档导入隔离预览，一张父单连续跑完 3 轮折叠树优化。" },
+    { id: "VID-28", phase: "advanced", status: "in_review", title: "按产品实体 ID 复用「商品主数据」白底图作为商品识别图标（含 VID-29~30）", why: "【跨系统协同 + 5 张截图门禁】同源代理复用白底图、独立预览端口并行推进，交差附带 5 张 Chromium 严格 CSP 实测截图，领队 @黄健锐 触发收件箱验收。" }
+  ];
+
+  const CHECKLIST_GROUPS = [
+    {
+      title: "步骤 1：建工作区与项目锚点",
+      items: [
+        { id: "c1", text: "建立独立 Multica 工作区与专属工单编号前缀（如 VID / IMG）" },
+        { id: "c2", text: "写清「项目描述」：核心目标、系统入口、仓库文档路径与绝对红线" },
+        { id: "c3", text: "在代码仓库根目录放好 AGENTS.md（及运维说明文档）作为长期记忆" }
+      ]
+    },
+    {
+      title: "步骤 2：搭统一运行机与代码隔离",
+      items: [
+        { id: "c4", text: "准备一台内网常驻服务器（独立系统账号）接入 Multica 运行时，不靠个人电脑扛" },
+        { id: "c5", text: "绑定项目代码目录，执行模式设为 Git worktree（一单一个独立工作副本）" },
+        { id: "c6", text: "给现网稳定版本打 Git 基线标签，并准备好自动化测试套件" }
+      ]
+    },
+    {
+      title: "步骤 3：装好三层隔离与发布护栏",
+      items: [
+        { id: "c7", text: "搭好隔离样例预览环境（内存/测试数据 + 支持一键切换模拟角色）" },
+        { id: "c8", text: "配置受控发布脚本：硬白名单禁止网页单擅改 sql/、workers/、依赖文件" },
+        { id: "c9", text: "跑通「预演 dry_run_ok → 人工确认上线 → 发布同一份文件」所见即所发机制" },
+        { id: "c20", text: "运维工具（中继器、预览与发布脚本）彻底搬出业务仓库独立存放（如 _ops-tools），业务小队绝不碰发布工具" },
+        { id: "c21", text: "发布器配好正式站网页运行时配置自动暂存还原白名单，并写死 Windows 交差前卸载临时依赖联接与管理员终端启中继规矩" }
+      ]
+    },
+    {
+      title: "步骤 4：组建「铁三角」AI 小队",
+      items: [
+        { id: "c10", text: "配「项目领队」（协调目录，不写代码，专管聊天建单、拆单调度与汇总预览）" },
+        { id: "c11", text: "配「架构与界面设计」（擅长长上下文与审美，出蓝图与纯前端）" },
+        { id: "c12", text: "配「后端研发与测试」（擅长编码与写单测，拿蓝图直接干活并交 SHA 证据）" }
+      ]
+    },
+    {
+      title: "步骤 5：先跑 3 类冒烟单，不拿大需求首秀",
+      items: [
+        { id: "c13", text: "跑 1 张纯只读单：验证领队接单与研发进入独立 worktree 读对基线" },
+        { id: "c14", text: "跑 1 张极小改动单：端到端验证隔离预览、预演与确认上线入口" },
+        { id: "c15", text: "跑 1 张跨角色交接单：验证「设计出方案 → 研发按方案实现与测试」顺畅交棒" }
+      ]
+    },
+    {
+      title: "步骤 6 & 7：全员降维使用 + 主动提醒 + 大需求渐进推进",
+      items: [
+        { id: "c16", text: "写 1 页大白话《成员使用指南》（附 2 个日常口语范例），把入口收敛到领队聊天" },
+        { id: "c17", text: "复杂大需求拆 4 步：先蓝图 → 再预览高频微调定稿 → 再按「2A 设计 → 2B-1 地基 → 2B-2 联调」接真库 → 最后切流上线" },
+        { id: "c18", text: "配好三通道主动提醒：私聊建单必挂原生「唤醒（Wakeup）」自动回聊汇报 + 工单评论必带 @提单人 + 本机中继器开启 Windows 桌面弹窗" },
+        { id: "c19", text: "防翻车细则写入领队指令：「提交预览」独占一行不加引号/代码块、派单锚定方案评论 ID、同需求原地追加不乱开碎单" }
+      ]
+    }
+  ];
+
+  // 状态
+  let flowMode = "standard";
+  let activeStepIdx = 0;
+  let activeRoleKey = "lead";
+  let tlFilter = "all";
+  let checkedMap = {};
+  try {
+    checkedMap = JSON.parse(localStorage.getItem("multica_playbook_checks_v1") || "{}") || {};
+  } catch (e) {
+    checkedMap = {};
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderFlow() {
+    const steps = FLOW_DATA[flowMode];
+    if (activeStepIdx >= steps.length) activeStepIdx = 0;
+
+    document.querySelectorAll("#flowModeGroup .seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.flowMode === flowMode);
+    });
+
+    const rail = document.getElementById("flowRail");
+    rail.innerHTML = steps.map((s, idx) => `
+      <button class="flow-node ${idx === activeStepIdx ? "active" : ""}" data-step-idx="${idx}">
+        <div class="flow-step-idx">
+          <span>${s.step}</span>
+          <span>${idx < steps.length - 1 ? "→" : "✓"}</span>
+        </div>
+        <div class="flow-node-title">${escapeHtml(s.title)}</div>
+        <div class="flow-node-actor">${escapeHtml(s.actor)}</div>
+      </button>
+    `).join("");
+
+    const cur = steps[activeStepIdx];
+    document.getElementById("flowInspector").innerHTML = `
+      <div class="inspector-head">
+        <div class="inspector-title">${cur.step} · ${escapeHtml(cur.title)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="pill pill-blue">责任方：${escapeHtml(cur.actor)}</span>
+          <span class="pill pill-purple">执行位置：${escapeHtml(cur.env)}</span>
+        </div>
+      </div>
+      <div class="inspector-grid">
+        <div class="info-box">
+          <div class="info-box-label">这一步的输入</div>
+          <div class="info-box-val">${escapeHtml(cur.input)}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">这一步的标准产出</div>
+          <div class="info-box-val">${escapeHtml(cur.output)}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">进度位置</div>
+          <div class="info-box-val">第 <b>${activeStepIdx + 1}</b> / ${steps.length} 步（可点上方任意卡片或右上角上/下一步切换）</div>
+        </div>
+      </div>
+      <div class="tip-strip">💡 <b>${escapeHtml(cur.tip)}</b></div>
+    `;
+  }
+
+  function renderRoles() {
+    const cardsEl = document.getElementById("roleCards");
+    cardsEl.innerHTML = ROLES_DATA.map(r => `
+      <button class="role-card ${r.key === activeRoleKey ? "active" : ""}" data-role-key="${r.key}">
+        <div class="role-card-top">
+          <span class="role-card-name">${escapeHtml(r.name)}</span>
+          <span class="pill ${r.badgeCls}">${escapeHtml(r.badge)}</span>
+        </div>
+        <div class="role-card-desc">${escapeHtml(r.summary)}</div>
+      </button>
+    `).join("");
+
+    const cur = ROLES_DATA.find(r => r.key === activeRoleKey) || ROLES_DATA[0];
+    document.getElementById("roleDetail").innerHTML = `
+      <div>
+        <div style="margin-bottom:10px;">
+          <span class="pill pill-blue" style="margin-bottom:6px;">运行位置：${escapeHtml(cur.where)}</span><br/>
+          <span class="pill pill-gray">模型选型：${escapeHtml(cur.model)}</span>
+        </div>
+        <div style="font-weight:700;color:var(--green);margin-bottom:4px;">✅ 明确职责（只做这些）</div>
+        <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;color:var(--ink-2);">
+          ${cur.doList.map(x => `<li style="margin-bottom:4px;">${escapeHtml(x)}</li>`).join("")}
+        </ul>
+        <div style="font-weight:700;color:var(--red);margin-bottom:4px;">🚫 严禁越界（绝对不做）</div>
+        <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);">
+          ${cur.dontList.map(x => `<li style="margin-bottom:4px;">${escapeHtml(x)}</li>`).join("")}
+        </ul>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b style="font-size:13px;">以后自己带队可直接套用的通用指令模板（Prompt）</b>
+          <button class="btn btn-primary btn-sm" id="copyPromptBtn">一键复制模板</button>
+        </div>
+        <div class="prompt-box" id="promptText">${escapeHtml(cur.prompt)}</div>
+      </div>
+    `;
+  }
+
+  function renderTimeline() {
+    document.querySelectorAll("#tlFilterGroup .seg-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tlFilter === tlFilter);
+    });
+
+    const list = TIMELINE_DATA.filter(x => tlFilter === "all" || x.phase === tlFilter);
+    document.getElementById("timelineList").innerHTML = list.map(item => {
+      const badge = item.status === "done"
+        ? `<span class="pill pill-green">已完成</span>`
+        : item.status === "in_review"
+          ? `<span class="pill pill-amber">待验收</span>`
+          : `<span class="pill pill-blue">推进中</span>`;
+      return `
+        <div class="tl-item">
+          <div class="tl-id">${item.id}</div>
+          <div>${badge}</div>
+          <div>
+            <div class="tl-title">${escapeHtml(item.title)}</div>
+            <div class="tl-why">${escapeHtml(item.why)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderChecklist() {
+    let total = 0;
+    let done = 0;
+    CHECKLIST_GROUPS.forEach(g => g.items.forEach(it => {
+      total += 1;
+      if (checkedMap[it.id]) done += 1;
+    }));
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById("checkProgressText").textContent = `已完成 ${done} / ${total} 项（${pct}%）`;
+    document.getElementById("checkProgressBar").style.width = pct + "%";
+
+    document.getElementById("checklistGrid").innerHTML = CHECKLIST_GROUPS.map(g => `
+      <div class="check-group">
+        <div class="check-group-title">${escapeHtml(g.title)}</div>
+        ${g.items.map(it => {
+          const isDone = !!checkedMap[it.id];
+          return `
+            <label class="check-row ${isDone ? "done" : ""}">
+              <input type="checkbox" data-check-id="${it.id}" ${isDone ? "checked" : ""} />
+              <span>${escapeHtml(it.text)}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+  }
+
+  // 事件绑定
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    if (btn.dataset.flowMode) {
+      flowMode = btn.dataset.flowMode;
+      activeStepIdx = 0;
+      renderFlow();
+      return;
+    }
+    if (btn.dataset.stepIdx !== undefined) {
+      activeStepIdx = Number(btn.dataset.stepIdx);
+      renderFlow();
+      return;
+    }
+    if (btn.id === "prevStepBtn") {
+      const len = FLOW_DATA[flowMode].length;
+      activeStepIdx = (activeStepIdx - 1 + len) % len;
+      renderFlow();
+      return;
+    }
+    if (btn.id === "nextStepBtn") {
+      const len = FLOW_DATA[flowMode].length;
+      activeStepIdx = (activeStepIdx + 1) % len;
+      renderFlow();
+      return;
+    }
+    if (btn.dataset.roleKey) {
+      activeRoleKey = btn.dataset.roleKey;
+      renderRoles();
+      return;
+    }
+    if (btn.id === "copyPromptBtn") {
+      const text = document.getElementById("promptText").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("已复制通用提示词模板到剪贴板！"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("已复制通用提示词模板到剪贴板！");
+      }
+      return;
+    }
+    if (btn.dataset.tlFilter) {
+      tlFilter = btn.dataset.tlFilter;
+      renderTimeline();
+      return;
+    }
+    if (btn.id === "resetChecklistBtn") {
+      checkedMap = {};
+      try { localStorage.removeItem("multica_playbook_checks_v1"); } catch (err) {}
+      renderChecklist();
+      showToast("已清空勾选进度");
+      return;
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.dataset && e.target.dataset.checkId) {
+      checkedMap[e.target.dataset.checkId] = e.target.checked;
+      try { localStorage.setItem("multica_playbook_checks_v1", JSON.stringify(checkedMap)); } catch (err) {}
+      renderChecklist();
+    }
+  });
+
+  renderFlow();
+  renderRoles();
+  renderTimeline();
+  renderChecklist();
+})();
+</script>
+</body>
+</html>

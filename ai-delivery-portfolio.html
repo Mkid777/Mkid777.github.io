@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>面向生产环境的 AI 多智能体受控研发交付体系（完整实战版 v2）｜个人工程实践展示</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #e11d48;
+    --danger-soft: #fff1f2;
+    --danger-border: #fecdd3;
+    --dark-bg: #11141c;
+    --dark-card: #181c27;
+    --dark-border: #2a3142;
+    --radius: 14px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Sticky Topbar ===== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 6px 11px;
+    border-radius: 8px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--surface-2);
+    color: var(--primary);
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  }
+  .mode-btn.active.cue-active {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  /* ===== Layout ===== */
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  section {
+    margin-top: 44px;
+    scroll-margin-top: 78px;
+  }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .section-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .section-sub {
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  /* ===== Teleprompter Cue Box ===== */
+  .cue-box {
+    display: none;
+    margin: 14px 0 18px;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%);
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 12px;
+    color: #78350f;
+    font-size: 14.5px;
+  }
+  body.cue-mode .cue-box {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+  .cue-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #b45309;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cue-box p { margin: 4px 0; }
+  .cue-tip {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #f59e0b;
+    font-size: 13px;
+    color: #92400e;
+  }
+
+  /* ===== Hero ===== */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #1d4ed8 100%);
+    color: #fff;
+    border-radius: 20px;
+    padding: 40px 38px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -80px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.26) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #dbeafe;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    margin: 0 0 14px;
+    font-size: 32px;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    max-width: 860px;
+  }
+  .hero-lead {
+    margin: 0 0 26px;
+    font-size: 16px;
+    color: #cbd5e1;
+    max-width: 820px;
+  }
+  .hero-lead strong { color: #fff; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .kpi-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 15px 16px;
+    backdrop-filter: blur(6px);
+  }
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .kpi-label {
+    font-size: 12.5px;
+    color: #bfdbfe;
+    margin-top: 4px;
+  }
+
+  /* ===== Cards & Grids ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .tag-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+  .tag-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--surface-2);
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #1e293b;
+  }
+
+  /* ===== Section 1: Contrast ===== */
+  .vs-card {
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .vs-card.pain { border-top: 4px solid var(--danger); }
+  .vs-card.solution { border-top: 4px solid var(--ok); }
+  .vs-card h3 {
+    margin: 0 0 14px;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .vs-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vs-list li {
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .vs-list li strong {
+    display: block;
+    font-size: 14.5px;
+    margin-bottom: 2px;
+    color: var(--ink);
+  }
+  .vs-list li span { color: var(--ink-2); }
+
+  /* ===== Section 2: Interactive 6-step Flow ===== */
+  .lens-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .lens-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .lens-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .flow-rail {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .flow-step {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: all 0.16s;
+    position: relative;
+  }
+  .flow-step:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+  }
+  .flow-step.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+  }
+  .flow-step-idx {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .flow-step-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .flow-step-role {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .flow-detail {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 22px;
+  }
+  .flow-detail h3 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .flow-detail p {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+  .detail-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 15px 16px;
+  }
+  .detail-box h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .detail-box ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.8px;
+    color: var(--ink-2);
+  }
+  .detail-box li { margin-bottom: 6px; }
+
+  /* ===== Section 3: 3-Layer Isolation + Interactive Simulator ===== */
+  .layer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .layer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .layer-card h3 { margin: 0 0 8px; font-size: 16px; }
+  .layer-card p { margin: 0 0 10px; font-size: 13.8px; color: var(--ink-2); }
+  .layer-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  /* Interactive Simulator */
+  .sim-wrap {
+    margin-top: 20px;
+    background: var(--dark-bg);
+    color: #e2e8f0;
+    border-radius: 16px;
+    border: 1px solid var(--dark-border);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .sim-header {
+    padding: 14px 20px;
+    background: #0b0e14;
+    border-bottom: 1px solid var(--dark-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .sim-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 14.5px;
+    color: #f8fafc;
+  }
+  .sim-dots { display: inline-flex; gap: 6px; }
+  .sim-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sim-body {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    min-height: 410px;
+  }
+  .sim-left {
+    padding: 20px;
+    border-right: 1px solid var(--dark-border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sim-right {
+    padding: 20px 22px;
+    background: #141822;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ticket-bubble {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+  }
+  .ticket-bubble.highlight {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
+  }
+  .ticket-author {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ticket-card-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .sim-link-btn {
+    border: 1px solid #3b82f6;
+    background: rgba(37, 99, 235, 0.16);
+    color: #93c5fd;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sim-link-btn:hover { background: rgba(37, 99, 235, 0.3); color: #fff; }
+  .sim-link-btn.active { background: #2563eb; color: #fff; }
+  .sim-urlbar {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: #0b0e14;
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #93c5fd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sim-diff {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: #0b0e14;
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #86efac;
+  }
+  .sim-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .sim-btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .sim-act {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  .sim-act:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sim-act.go { background: #10b981; color: #052e16; }
+  .sim-act.fail { background: #f43f5e; color: #fff; }
+  .sim-act.reset { background: #334155; color: #e2e8f0; padding: 6px 12px; font-size: 12.5px; }
+  .sim-log {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    background: #090c12;
+    border: 1px solid var(--dark-border);
+    border-radius: 8px;
+    padding: 12px;
+    min-height: 118px;
+    max-height: 185px;
+    overflow-y: auto;
+    color: #cbd5e1;
+  }
+  .sim-log .ok { color: #4ade80; }
+  .sim-log .warn { color: #fbbf24; }
+  .sim-log .err { color: #fb7185; }
+
+  /* ===== Section 4: War Stories ===== */
+  .pit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pit-card h3 { margin: 0; font-size: 16.5px; }
+  .pit-row {
+    font-size: 13.8px;
+    color: var(--ink-2);
+    background: var(--bg);
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .pit-row strong { color: var(--ink); }
+
+  
+  .pit-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .pit-filter-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .pit-filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .pit-filter-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+  }
+  .pit-card.featured {
+    border-color: #93c5fd;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  }
+  .pit-plain {
+    font-size: 13.5px;
+    color: #1e40af;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    padding: 9px 12px;
+    border-radius: 9px;
+  }
+
+  /* ===== Section 5: Boundaries & Q&A ===== */
+  .qa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .qa-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .qa-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 16px 20px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .qa-q:hover { background: var(--bg); }
+  .qa-q-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .qa-arrow {
+    color: var(--muted);
+    font-size: 13px;
+    transition: transform 0.2s;
+  }
+  .qa-item.open .qa-arrow { transform: rotate(180deg); }
+  .qa-a {
+    display: none;
+    padding: 0 20px 18px;
+    border-top: 1px solid var(--border);
+    background: #fcfdff;
+    font-size: 14.3px;
+    color: var(--ink-2);
+  }
+  .qa-item.open .qa-a { display: block; animation: fadeIn 0.18s ease; }
+  .qa-a p { margin: 12px 0 6px; }
+  .qa-bonus {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    border-radius: 8px;
+    font-size: 13.2px;
+    color: #1e40af;
+  }
+
+  .footer {
+    margin-top: 56px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 960px) {
+    .kpi-grid, .grid-2, .grid-3, .flow-detail, .sim-body { grid-template-columns: 1fr; }
+    .flow-rail { grid-template-columns: repeat(2, 1fr); }
+    .sim-left { border-right: none; border-bottom: 1px solid var(--dark-border); }
+    .hero { padding: 28px 22px; }
+    .hero h1 { font-size: 25px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot"></span>
+      <span>AI 受控研发交付体系 · 个人工程实战</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#why">痛点与破局</a>
+      <a href="#flow">6 步全链路</a>
+      <a href="#isolation">隔离与仿真</a>
+      <a href="#pitfalls">12 大踩坑复盘</a>
+      <a href="#qa">边界与 Q&A</a>
+    </nav>
+    <div class="mode-switch" role="group" aria-label="视图模式切换">
+      <button class="mode-btn active" id="btnPresentMode" type="button">投屏演示模式</button>
+      <button class="mode-btn" id="btnCueMode" type="button">口述提词模式</button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="top">
+  <!-- ===== HERO ===== -->
+  <div class="hero">
+    <div class="hero-badge">个人主导落地 · 生产环境实跑 · 产品治理 × 工程闭环</div>
+    <h1>面向生产环境的 AI 多智能体受控研发交付流水线</h1>
+    <p class="hero-lead">
+      针对正在服务日常业务的电商内容自动化工作台，我没有停留在“单窗口让 AI 写代码”，而是按正规小研发团队的治理思路，<strong>从零搭建了一套「角色分工 → 物理隔离开发 → 自动化门禁 → 局域网自动预览 → 本机受控上线与失败回滚」的工程化闭环</strong>。
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-val">3 角色分离</div>
+        <div class="kpi-label">领队 / 设计 / 研发，裁判与运动员拆开</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">3 层物理隔离</div>
+        <div class="kpi-label">独立开发仓 · 隔离预览 · 受控发布台</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">244 条门禁</div>
+        <div class="kpi-label">类型检查 + 自动化测试 + 构建 + SHA 证据</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">所见即所发</div>
+        <div class="kpi-label">同一精确版本预览与上线，失败自动回滚</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue-box">
+    <div class="cue-title">🎤 开场 30 秒口语定调（不要背书，自然聊）</div>
+    <p>“面试官您好，这个项目是我针对自己手头已经在跑正式业务的内容自动化工作台，搭的一套 AI 研发交付流水线。现在很多人用 AI 写代码，最大的问题不是写不出来，而是<strong>不敢让它碰线上</strong>——一改容易把正在跑的业务弄崩，而且 AI 经常口头说‘改好了’其实没测过。所以我没把 AI 当聊天工具，而是给它装了四道工程护栏：让它能高频帮我改代码、业务同事能直接点链接看预览，但从机制上锁死它绝对碰不坏线上环境。”</p>
+    <div class="cue-tip">💡 节奏提示：先讲清“为什么做”，再点开下面 6 步流程和仿真器演示，整场 5 分钟就能把产品思维和工程落地深度全讲透。</div>
+  </div>
+
+  <!-- ===== SECTION 1: WHY ===== -->
+  <section id="why">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><span class="section-num">1</span>痛点与破局逻辑</div>
+        <h2>为什么“单窗口问 AI 改代码”在生产项目里一定翻车？</h2>
+        <p class="section-sub">从业务风险倒推工程设计：先管住风险，再放开 AI 的生产力。</p>
+      </div>
+    </div>
+
+    <div class="cue-box">
+      <div class="cue-title">🎤 这页 30 秒口语讲法</div>
+      <p>“我们那个工作台平时每天都有业务在用，还有真实的数据库和按次收费的生图接口。我最开始试过直接用单个 AI 窗口改，很快踩了四个痛点：第一，它直接在正式目录改文件，一不小心把线上跑挂；第二，既想方案又写代码还自己宣布完成，经常漏测；第三，改完业务同事没法安全看效果；第四，手动拷文件上线很容易对不上版本。所以我反过来设计了四道对应的防线。”</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="vs-card pain">
+        <h3><span class="tag tag-danger">传统做法</span> 单窗口 AI 直改项目的 4 大死穴</h3>
+        <ul class="vs-list">
+          <li><strong>1. 边跑业务边改代码，一崩全停</strong><span>直接在运行中的生产目录修改，端口冲突、脏数据、误删配置甚至误调付费接口，风险极高。</span></li>
+          <li><strong>2. 既当运动员又当裁判，“口头交付”</strong><span>一个对话窗口包揽规划、编码和自评，上下文越长越容易遗忘约束，经常口头汇报“已修复”却没跑通测试。</span></li>
+          <li><strong>3. 业务验收门槛高，看不到真实效果</strong><span>改完只能截图或口述，运营/业务同事无法亲自点一遍页面，导致上线后才发现交互不顺手。</span></li>
+          <li><strong>4. 上线靠人工覆盖，出事难回滚</strong><span>预览是一份代码、上线又手动补两行，线上出错时说不清到底上了哪版，恢复耗时且易丢数据。</span></li>
+        </ul>
+      </div>
+
+      <div class="vs-card solution">
+        <h3><span class="tag tag-ok">我的解法</span> 面向生产的四道工程防线</h3>
+        <ul class="vs-list">
+          <li><strong>1. 物理级环境隔离，线上零接触</strong><span>正式环境（<code>:8787</code>）与 AI 开发仓彻底拆分，AI 只在独立临时副本干活，生产库、密钥、共享盘、付费生图全部代码级硬拦截。</span></li>
+          <li><strong>2. 权责分离 + 证据交差，拒绝口头汇报</strong><span>拆成领队、架构设计、研发执行 3 角色；领队不写代码，研发必须交出 40 位精确 Commit SHA + 自动化测试实测计数才允许转审。</span></li>
+          <li><strong>3. 自动部署局域网预览，点开就能验</strong><span>复核通过后触发本机中继器，自动构建独立预览站（<code>:8799</code>）并在工单弹出链接，同事免登即可打开体验。</span></li>
+          <li><strong>4. “所见即所发”受控发布台，自带安全气囊</strong><span>上线确认页锁死仅本机（<code>127.0.0.1:8798</code>），核对 Diff 勾选后自动停服检查 → 完整备份 → 快进同一 SHA → 门禁失败自动回滚。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: 6-STEP FLOW ===== -->
+  <section id="flow">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><span class="section-num">2</span>端到端交付全链路</div>
+        <h2>一条需求从提出到安全上线的 6 个标准化环节</h2>
+        <p class="section-sub">点击下方任意一步查看详情；右上角可随时切换「业务/产品视角」与「工程实现视角」。</p>
+      </div>
+      <div class="lens-switch" role="group" aria-label="讲解视角切换">
+        <button class="lens-btn active" id="lensBiz" type="button">大白话 · 业务/产品视角</button>
+        <button class="lens-btn" id="lensTech" type="button">深挖 · 工程实现视角</button>
+      </div>
+    </div>
+
+    <div class="cue-box">
+      <div class="cue-title">🎤 这页 45 秒口语讲法</div>
+      <p>“整条流水线我拆成了 6 步，面试官您可以把它理解成‘用小团队的标准流程来约束 AI’：我只管用人话跟领队提需求，领队负责建父单和拆子单；研发在隔离副本里改完、跑通全量测试并提交精确版本号；领队核对证据没问题后发一句触发指令，我写的中继程序会自动把这一版部署到 8799 预览，并把预览链接和上线确认链接推回工单；最后验收满意，由我在本机点确认，自动备份并发布到正式环境。”</p>
+    </div>
+
+    <div class="flow-rail" id="flowRail"></div>
+    <div class="flow-detail" id="flowDetail"></div>
+  </section>
+
+  <!-- ===== SECTION 3: 3-LAYER ISOLATION & SIMULATOR ===== -->
+  <section id="isolation">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><span class="section-num">3</span>核心架构与现场仿真</div>
+        <h2>三层物理隔离架构 + 「所见即所发」受控上线演示</h2>
+        <p class="section-sub">不仅能讲清原理，还能直接在线演示工单卡片触发、局域网预览、本机确认发布与异常自动回滚。</p>
+      </div>
+    </div>
+
+    <div class="cue-box">
+      <div class="cue-title">🎤 这页 60 秒口语讲法（边讲边点下方仿真器！）</div>
+      <p>“这里是我最花心思的地方——三层隔离加中继确认。开发层在独立副本里随便折腾；预览层开在 8799 局域网，强制开启隔离模式，不连正式库也不调付费接口，方便同事点开看效果；最关键是上线确认页锁死在 127.0.0.1:8798 只有我本机能打开。下面这个黑框就是我实际落地的交互还原，我可以现场点一下给您看：点‘正常发布’怎么走备份和验活，再点‘模拟失败’看门禁拦下来后怎么自动回滚。”</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="layer-card">
+        <div class="layer-top">
+          <span class="tag tag-blue">第一层 · 开发隔离</span>
+          <span style="font-size:12px;color:var(--muted);">AI 活动区</span>
+        </div>
+        <h3>独立开发仓 + Git Worktree</h3>
+        <p>正式目录完全封存。AI 接单时从纯英文隔离仓自动切出临时分支目录，并通过目录联接秒级复用依赖，不污染主仓、不碰线上。</p>
+        <div class="layer-meta">隔离仓 → 临时 worktree<br/>强制排除 .multica/ 与敏感配置</div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-top">
+          <span class="tag tag-ok">第二层 · 预览隔离</span>
+          <span style="font-size:12px;color:var(--muted);">局域网可看</span>
+        </div>
+        <h3>自动构建预览站（0.0.0.0:8799）</h3>
+        <p>中继器监听领队触发指令，按精确 SHA 检出构建并注入隔离环境变量：独立空库、禁连共享盘、清空生图密钥，同事免登即可验收。</p>
+        <div class="layer-meta">WORKBENCH_PRACTICE=1<br/>禁占 8787 · 禁连共享盘 · 禁付费生图</div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-top">
+          <span class="tag tag-warn">第三层 · 发布隔离</span>
+          <span style="font-size:12px;color:var(--muted);">仅本机可点</span>
+        </div>
+        <h3>受控发布确认台（127.0.0.1:8798）</h3>
+        <p>硬绑定本机回环地址，GET 只看改动文件清单，POST 需二次勾选 + 一次性令牌防重放；触发停服锁 → 完整备份 → 快进精确 SHA → 门禁/回滚。</p>
+        <div class="layer-meta">127.0.0.1:8798 → 正式店 :8787<br/>失败自动 reset + 重建恢复原版本</div>
+      </div>
+    </div>
+
+    <!-- Interactive Simulator -->
+    <div class="sim-wrap" id="simulator">
+      <div class="sim-header">
+        <div class="sim-title">
+          <span class="sim-dots">
+            <span style="background:#ef4444;"></span>
+            <span style="background:#f59e0b;"></span>
+            <span style="background:#22c55e;"></span>
+          </span>
+          <span>交互式现场演示器：工单验收卡片 → 8799 预览 / 8798 受控发布与自动回滚</span>
+        </div>
+        <button class="sim-act reset" id="simResetBtn" type="button">重置演练状态</button>
+      </div>
+
+      <div class="sim-body">
+        <!-- Left: Ticket Thread -->
+        <div class="sim-left">
+          <div class="ticket-bubble">
+            <div class="ticket-author">
+              <span>🤖 研发领队 Agent</span>
+              <span>刚刚</span>
+            </div>
+            <div>已完成子单复核：<code>typecheck</code> 0 错，全量测试 <strong>244/244 通过</strong>，构建通过。</div>
+            <div style="margin-top:8px;font-family:var(--font-mono);font-size:12px;color:#93c5fd;background:#0b0e14;padding:6px 8px;border-radius:6px;">
+              提交预览 a84f92c1e03b7f4d219c6e80b51d3f7c9e2a4018 /tasks
+            </div>
+          </div>
+
+          <div class="ticket-bubble highlight">
+            <div class="ticket-author">
+              <span>⚡ 本机中继器（自动回贴）</span>
+              <span>12 秒后</span>
+            </div>
+            <div style="font-weight:700;color:#fff;">待业务验收 · a84f92c1e03b</div>
+            <div class="ticket-card-links">
+              <button class="sim-link-btn" id="simOpenPreview" type="button">打开此版预览 (LAN :8799)</button>
+              <button class="sim-link-btn active" id="simOpenConfirm" type="button">确认此版上线 (仅本机 :8798)</button>
+            </div>
+            <div style="font-size:12.5px;color:#94a3b8;">
+              预览使用隔离数据，局域网同事可直接体验；确认上线仅限本机打开，发布器按同一份精确 Commit 自动备份并受控上线，结果回贴本单。
+            </div>
+          </div>
+
+          <div class="ticket-bubble" id="simReceiptBubble" style="display:none;"></div>
+        </div>
+
+        <!-- Right: Browser Pane -->
+        <div class="sim-right" id="simRightPane"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: WAR STORIES ===== -->
+  <section id="pitfalls">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><span class="section-num">4</span>真实搭建、协同与多轮实弹上线排障复盘</div>
+        <h2>从 0 到 1 搭通并跑稳多轮真实上线：亲手解决的 12 个实战卡点</h2>
+        <p class="section-sub">覆盖「环境底座 (4) → 工程门禁与协同 (4) → 红线审计与上线排雷 (4)」，每一条都是真跑业务、真点上线攒出来的硬核经验。</p>
+      </div>
+    </div>
+
+    <div class="cue-box">
+      <div class="cue-title">🎤 这页 60 秒口语讲法（挑 2～3 个最有画面感的讲，不用 12 个全背）</div>
+      <p>“从零把这套体系搭起来、一路跑到稳定上线多个真实页面功能，我一共踩并填平了 12 个真实卡点。最能体现工程思考的有三个：第一是<strong>运维工具和业务代码彻底分家</strong>——早期图省事把预览上线小工具和业务代码塞在一个目录里，结果一修工具就顶掉正在排队的业务版本，而且网页里换个模型也会卡发布；我把运维小工具搬出去独立运行，并给发布器加上网页配置自动暂存还原，彻底根治了互相撞车；第二是<strong>领队按红线反向帮我审出只读死角</strong>；第三是<strong>实弹上线顺手救活了隐藏 4 天的定时备份，还把 5 分钟超时的全盘拷图重构成了 1 秒数据库完整性快照</strong>。”</p>
+      <div class="cue-tip">💡 面试策略：讲这 3 个最有故事感的就行，面试官追问哪个方向，再点下方 3 个分类标签展开细节深聊。</div>
+    </div>
+
+    <div class="pit-filters" id="pitFilters" role="group" aria-label="踩坑分类筛选">
+      <button type="button" class="pit-filter-btn active" data-cat="all">全部卡点 (12)</button>
+      <button type="button" class="pit-filter-btn" data-cat="env">环境搬家与底座 (4)</button>
+      <button type="button" class="pit-filter-btn" data-cat="eng">工程门禁与协同 (4)</button>
+      <button type="button" class="pit-filter-btn" data-cat="live">红线审计与上线排雷 (4)</button>
+    </div>
+
+    <div class="grid-2" id="pitGrid"></div>
+  </section>
+
+  <!-- ===== SECTION 5: BOUNDARIES & Q&A ===== -->
+  <section id="qa">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><span class="section-num">5</span>清醒认知与高频深挖 Q&A</div>
+        <h2>这套方案的真实边界，以及面试官最可能追问的 8 个问题</h2>
+        <p class="section-sub">懂适用边界比盲目吹捧更显成熟；点击任意问题查看口语化高分答法。</p>
+      </div>
+    </div>
+
+    <div class="cue-box">
+      <div class="cue-title">🎤 收尾 20 秒格局总结</div>
+      <p>“我自己复盘这套方案，觉得它最大的价值不是‘炫技用多智能体’，而是<strong>把以前高度依赖人自觉的研发纪律，写成了脚本和流程里的硬约束</strong>。当然它也不是万能的——需求本身模糊、或者跨底层大架构重构时，还是得靠人先把边界定死。但只要需求能说清验收标准，这套体系就能让一个人稳定输出接近正规小团队的交付质量。”</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border-left:4px solid var(--ok);">
+        <h3 style="margin:0 0 10px;font-size:16px;">✅ 最适合的场景（提效最明显）</h3>
+        <ul style="margin:0;padding-left:18px;font-size:14px;color:var(--ink-2);">
+          <li style="margin-bottom:6px;"><strong>高频迭代的内部工作台 / B 端工具</strong>：页面微调、新字段、接口补丁、Bug 修复，单日可安全跑多轮预览验收。</li>
+          <li style="margin-bottom:6px;"><strong>业务已在运行、绝不能挂的存量项目</strong>：用隔离仓 + 自动备份 + 失败回滚兜底，放心放手让 AI 干脏活累活。</li>
+          <li><strong>小团队 / 个人全栈带多个 AI 协同</strong>：一套工单记录需求、方案、版本号、预览与上线回执，全程可审计。</li>
+        </ul>
+      </div>
+      <div class="card" style="border-left:4px solid var(--warn);">
+        <h3 style="margin:0 0 10px;font-size:16px;">⚠️ 刻意克制的边界（不盲目硬套）</h3>
+        <ul style="margin:0;padding-left:18px;font-size:14px;color:var(--ink-2);">
+          <li style="margin-bottom:6px;"><strong>需求本身极度模糊的探索期</strong>：如果人自己都没想清要什么，AI 拆得再规范也是南辕北辙，必须先由人定原型和边界。</li>
+          <li style="margin-bottom:6px;"><strong>不可逆的数据库大结构迁移</strong>：代码回滚简单、数据回滚贵，涉及生产库 Schema 破坏性变更仍需人工专项评审迁移脚本。</li>
+          <li><strong>零测试覆盖的裸奔老代码</strong>：门禁强度取决于测试厚度，没有自动化测试兜底时，需先补核心路径用例再放开高频交付。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-list" id="qaList"></div>
+  </section>
+
+  <footer class="footer">
+    离线单文件作品集展示页 · 无外部依赖 · 已全量脱敏，可直接用于线上投屏与现场面试演示
+  </footer>
+</main>
+
+<script>
+(function () {
+  // ===== 1. Mode Switch (Presentation vs Teleprompter) =====
+  const btnPresent = document.getElementById('btnPresentMode');
+  const btnCue = document.getElementById('btnCueMode');
+  function setCueMode(enabled) {
+    document.body.classList.toggle('cue-mode', enabled);
+    btnPresent.classList.toggle('active', !enabled);
+    btnCue.classList.toggle('active', enabled);
+    btnCue.classList.toggle('cue-active', enabled);
+  }
+  btnPresent.addEventListener('click', () => setCueMode(false));
+  btnCue.addEventListener('click', () => setCueMode(true));
+
+  // ===== 2. 6-Step Interactive Flow =====
+  const flowSteps = [
+    {
+      idx: 'STEP 01',
+      title: '人话提需求与建单',
+      role: '需求入口 · 领队',
+      badge: '把模糊想法变成可验收边界',
+      bizSummary: '我直接用日常语言跟领队沟通想改什么体验或修什么问题。领队不会急着写代码，而是先核对现有功能、确认最关键的 1 个业务分歧点，再创建一张结构化父工单，把场景、验收标准和红线写清楚。',
+      techSummary: '通过协作平台 CLI 在独立项目空间创建父工单（Todo 状态）并绑定小队；指令层强制先查重既有工单、先读仓库宪章（PROJECT.md / PLAN.md / AGENTS.md），从源头杜绝需求失真和范围蔓延。',
+      deliverables: ['清晰的场景描述与改动清单', '明确的验收通过标准', '严禁触碰的红线边界声明'],
+      guard: '没说清验收标准绝不盲目开工，避免 AI 自由发挥改坏无关模块。'
+    },
+    {
+      idx: 'STEP 02',
+      title: '三角色小队拆单分工',
+      role: '领队 / 设计 / 研发',
+      badge: '裁判与运动员分离',
+      bizSummary: '领队按任务性质派发独立子单：涉及页面美感和交互先让设计角色出方案，领队审核通过后再转给研发角色编码；如果只改后台逻辑或测试，直接派给研发角色。领队自己绝不下场改业务代码。',
+      techSummary: '采用多智能体职责解耦：协调者（Antigravity）负责拆单与证据复核，架构/前端角色负责 UI 与交互设计，执行者（Codex）负责后端逻辑与测试落地。微调子单强制附带编号清单与“零回归”约束。',
+      deliverables: ['职责单一的子工单', '精确到文件/交互点的改动清单', '前置设计稿或方案评审结论'],
+      guard: '避免单个超长上下文窗口“既写代码又自我表扬”，角色互相制衡。'
+    },
+    {
+      idx: 'STEP 03',
+      title: '独立副本隔离开发',
+      role: '研发 Agent · Worktree',
+      badge: '线上环境零接触',
+      bizSummary: '研发接单后不会碰正在跑业务的正式目录，而是在一个完全独立的临时工作区里改代码。就算它在里面改乱了、报错了，线上正式服务完全不受影响，也不会动到真实数据和收费接口。',
+      techSummary: '基于纯英文隔离开发仓，以 Git worktree 为每张子单创建独立分支与工作目录；通过 Windows 原生目录联接（Junction）秒级复用锁定的 node_modules，无需每次重装依赖；提交前显式排除 .multica/ 与平台注入段落。',
+      deliverables: ['干净的独立分支提交', '仅包含本次业务改动的精确 Diff', '零临时文件、零密钥泄露'],
+      guard: '物理目录隔离 + 路径黑名单双保险，从根上消除“改崩线上”的可能。'
+    },
+    {
+      idx: 'STEP 04',
+      title: '自动化门禁与证据交差',
+      role: '硬门禁 · 领队复核',
+      badge: '只认实测数字，不认口头汇报',
+      bizSummary: '研发改完不能只说一句“好了”，必须把全套自动体检跑通——代码类型有没有错、244 条自动测试过了多少条、页面能不能正常打包——然后把精确版本号和结果贴回工单，领队核对无误才放行。',
+      techSummary: '在 worktree 内离线依次执行 npm.cmd run typecheck、npm.cmd test（屏蔽宿主环境变量干扰、阻断真实外网生图）、npm.cmd run build；子单必须回贴完整 40 位 Commit SHA、改动文件列表与退出码，由领队交叉复核。',
+      deliverables: ['完整 40 位 Git Commit SHA', 'typecheck / test / build 精确通过数字', '红线文件零触碰核对结论'],
+      guard: '只要有一项门禁失败或缺少 SHA，领队直接打回或标为阻塞，绝不放行。'
+    },
+    {
+      idx: 'STEP 05',
+      title: '自动部署局域网预览卡',
+      role: '本机中继器 · :8799',
+      badge: '业务同事点开就能验',
+      bizSummary: '领队复核通过后在父单发一句“提交预览 + 版本号”，我写的中继程序 10 秒内自动感应：把这一版代码打包跑在一个局域网预览地址上，并在工单评论区自动弹出「打开此版预览」和「确认此版上线」两个入口。',
+      techSummary: '零依赖 Node.js 中继服务（relay-server.mjs）轮询工单触发语 → 先执行发布脚本 DRY-RUN 校验黑名单 → 在独立 checkout 目录检出精确 SHA 并构建 → 以 WORKBENCH_PRACTICE=1 拉起 0.0.0.0:8799（空隔离库、清空 API Key），验活 HTTP 200 后回贴带一次性防伪令牌的验收卡片。',
+      deliverables: ['局域网可访问的隔离预览地址（:8799）', '仅本机可访问的确认上线链接（:8798）', '自动关联工单号的验收卡片'],
+      guard: '预览站强制开启 PRACTICE 安全模式：禁占 8787、禁连共享盘、禁恢复付费生图队列。'
+    },
+    {
+      idx: 'STEP 06',
+      title: '本机受控上线与自动回滚',
+      role: '人工确认 · :8798 → :8787',
+      badge: '所见即所发，自带安全气囊',
+      bizSummary: '业务同事在预览页验收满意后，只有我本机能点开“确认此版上线”。确认页会列出这次要改的所有文件，我勾选确认后，系统自动检查线上是否空闲、先做完整备份、再按预览通过的同一版本更新并验活，结果自动回贴到工单。',
+      techSummary: '确认页硬锁 127.0.0.1:8798：GET 仅渲染 Diff 清单，POST 校验一次性令牌与勾选状态 → 获取维护锁并安全停服（有进行中任务自动拒绝）→ 执行完整数据库与产物备份 → git merge --ff-only 精确 SHA → 跑完三道门禁（任一失败自动 git reset --hard 并重建恢复原版 dist）→ 重启 8787 验活并落盘 JSON 发布回执。',
+      deliverables: ['带时间戳的发布前完整快照备份', '与预览字节级一致的线上版本', '落盘回执 JSON + 工单自动上线通知'],
+      guard: '做到“预览即上线对象”+“门禁失败自动回滚”+“令牌一次性消费防重放”。'
+    }
+  ];
+
+  let activeStep = 0;
+  let activeLens = 'biz';
+  const flowRail = document.getElementById('flowRail');
+  const flowDetail = document.getElementById('flowDetail');
+  const lensBiz = document.getElementById('lensBiz');
+  const lensTech = document.getElementById('lensTech');
+
+  function renderFlow() {
+    flowRail.innerHTML = flowSteps.map((s, i) => `
+      <button type="button" class="flow-step ${i === activeStep ? 'active' : ''}" data-step="${i}">
+        <div class="flow-step-idx">${s.idx}</div>
+        <div class="flow-step-title">${s.title}</div>
+        <div class="flow-step-role">${s.role}</div>
+      </button>
+    `).join('');
+
+    const cur = flowSteps[activeStep];
+    const isTech = activeLens === 'tech';
+    flowDetail.innerHTML = `
+      <div>
+        <h3>
+          <span>${cur.idx} · ${cur.title}</span>
+          <span class="tag ${isTech ? 'tag-blue' : 'tag-ok'}">${isTech ? '工程实现视角' : '业务大白话视角'}</span>
+        </h3>
+        <p style="font-weight:600;color:var(--primary);margin-bottom:8px;">核心原则：${cur.badge}</p>
+        <p>${isTech ? cur.techSummary : cur.bizSummary}</p>
+        <div style="margin-top:14px;padding:11px 14px;border-radius:10px;background:var(--ok-soft);border:1px solid var(--ok-border);font-size:13.5px;color:#065f46;">
+          <strong>🛡️ 这一步守住的底线：</strong>${cur.guard}
+        </div>
+      </div>
+      <div class="detail-box">
+        <h4>本步骤强制产出物</h4>
+        <ul>
+          ${cur.deliverables.map(d => `<li>${d}</li>`).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  flowRail.addEventListener('click', (e) => {
+    const btn = e.target.closest('.flow-step');
+    if (!btn) return;
+    activeStep = Number(btn.dataset.step);
+    renderFlow();
+  });
+  lensBiz.addEventListener('click', () => {
+    activeLens = 'biz';
+    lensBiz.classList.add('active');
+    lensTech.classList.remove('active');
+    renderFlow();
+  });
+  lensTech.addEventListener('click', () => {
+    activeLens = 'tech';
+    lensTech.classList.add('active');
+    lensBiz.classList.remove('active');
+    renderFlow();
+  });
+  renderFlow();
+
+  // ===== 3. Interactive Preview & Release / Rollback Simulator =====
+  const simRightPane = document.getElementById('simRightPane');
+  const simOpenPreview = document.getElementById('simOpenPreview');
+  const simOpenConfirm = document.getElementById('simOpenConfirm');
+  const simResetBtn = document.getElementById('simResetBtn');
+  const simReceiptBubble = document.getElementById('simReceiptBubble');
+
+  const simState = {
+    view: 'confirm', // 'preview' | 'confirm'
+    status: 'pending', // 'pending' | 'running' | 'released' | 'rolledback'
+    acked: false,
+    logs: [],
+    timerIds: []
+  };
+
+  function clearSimTimers() {
+    simState.timerIds.forEach(id => clearTimeout(id));
+    simState.timerIds = [];
+  }
+
+  function renderSimulator() {
+    simOpenPreview.classList.toggle('active', simState.view === 'preview');
+    simOpenConfirm.classList.toggle('active', simState.view === 'confirm');
+
+    if (simState.status === 'released') {
+      simReceiptBubble.style.display = 'block';
+      simReceiptBubble.style.borderColor = '#10b981';
+      simReceiptBubble.innerHTML = `
+        <div class="ticket-author"><span>✅ 本机中继器（上线回执）</span><span>刚刚</span></div>
+        <div style="color:#4ade80;font-weight:700;">正式环境 :8787 已受控上线 · a84f92c1e03b</div>
+        <div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;">已完成维护锁停服 → 完整备份 → 快进精确 SHA → 244/244 全量门禁 → 重启验活 HTTP 200。一次性确认令牌已失效。</div>
+      `;
+    } else if (simState.status === 'rolledback') {
+      simReceiptBubble.style.display = 'block';
+      simReceiptBubble.style.borderColor = '#f43f5e';
+      simReceiptBubble.innerHTML = `
+        <div class="ticket-author"><span>🛡️ 本机中继器（回滚保护回执）</span><span>刚刚</span></div>
+        <div style="color:#fb7185;font-weight:700;">发布门禁未通过 · 已自动回滚并恢复正式环境 :8787</div>
+        <div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;">第 4 步自动化测试检出异常，已自动执行源码 reset 与构建产物恢复，正式服务 :8787 保持原版本正常运行，零数据损失。</div>
+      `;
+    } else {
+      simReceiptBubble.style.display = 'none';
+    }
+
+    if (simState.view === 'preview') {
+      simRightPane.innerHTML = `
+        <div class="sim-urlbar">
+          <span>🌐 http://&lt;局域网IP&gt;:8799/tasks</span>
+          <span style="color:#4ade80;">局域网同事可直接打开</span>
+        </div>
+        <div style="background:#0f291e;border:1px solid #166534;color:#86efac;padding:10px 12px;border-radius:8px;font-size:12.5px;">
+          🛡️ <strong>隔离预览保护已激活（WORKBENCH_PRACTICE=1）</strong>：使用独立空库 · 禁连共享盘 · 生图密钥已清空 · 绝不影响正式环境 :8787
+        </div>
+        <div style="background:#1c2230;border:1px solid #2d364a;border-radius:10px;padding:16px;flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="color:#fff;font-size:15px;">内容自动化工作台 · 候选预览版</strong>
+            <span style="font-family:var(--font-mono);font-size:12px;color:#93c5fd;">SHA: a84f92c1e03b</span>
+          </div>
+          <div style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
+            业务/运营同事无需配置环境、无需翻代码，直接点击工单里的预览链接即可在浏览器完整走查页面布局、交互提示与边界校验。
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12.5px;">
+            <div style="background:#111622;border:1px solid #2a3142;border-radius:8px;padding:10px;">
+              <div style="color:#94a3b8;">界面交互验真</div>
+              <div style="color:#4ade80;font-weight:700;margin-top:4px;">✓ 已核对通过</div>
+            </div>
+            <div style="background:#111622;border:1px solid #2a3142;border-radius:8px;padding:10px;">
+              <div style="color:#94a3b8;">隔离库数据状态</div>
+              <div style="color:#93c5fd;font-weight:700;margin-top:4px;">独立测试快照</div>
+            </div>
+            <div style="background:#111622;border:1px solid #2a3142;border-radius:8px;padding:10px;">
+              <div style="color:#94a3b8;">外部收费接口</div>
+              <div style="color:#fbbf24;font-weight:700;margin-top:4px;">已阻断（0 费用）</div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const disabled = simState.status === 'running' || simState.status === 'released';
+    const tokenBadge = simState.status === 'released'
+      ? '<span style="color:#94a3b8;">一次性令牌已消费</span>'
+      : '<span style="color:#fbbf24;">仅本机 127.0.0.1 可访问</span>';
+
+    simRightPane.innerHTML = `
+      <div class="sim-urlbar">
+        <span>🔒 http://127.0.0.1:8798/TASK-12/a84f92c1e03b.../9f2c8e1a</span>
+        ${tokenBadge}
+      </div>
+      <div style="font-size:13.5px;color:#f1f5f9;font-weight:700;">
+        受控上线确认页 · 相对正式环境 :8787 的精确变更清单（2 个文件）
+      </div>
+      <div class="sim-diff">
+        + src/client/pages/TaskDetail.tsx  (优化任务失败原因提示与重试入口)<br/>
+        + src/server/task-validation.test.ts (补充对应边界自动化测试)
+      </div>
+      <label class="sim-check">
+        <input type="checkbox" id="simAckBox" ${simState.acked ? 'checked' : ''} ${disabled ? 'disabled' : ''} />
+        我已在 8799 隔离预览核验无误，确认先自动备份再按此精确 SHA 发布到正式环境 :8787
+      </label>
+      <div class="sim-btn-row">
+        <button type="button" class="sim-act go" id="simRunOk" ${disabled ? 'disabled' : ''}>▶ 演练：正常备份并发布上线</button>
+        <button type="button" class="sim-act fail" id="simRunFail" ${disabled ? 'disabled' : ''}>⚡ 演练：模拟门禁失败自动回滚</button>
+      </div>
+      <div class="sim-log" id="simLogBox">
+        ${simState.logs.length
+          ? simState.logs.map(l => `<div class="${l.cls}">${l.text}</div>`).join('')
+          : '<div style="color:#64748b;">等待本机管理员勾选并点击演练按钮（GET 打开此页不会触发任何线上变更）...</div>'}
+      </div>
+    `;
+
+    const ackBox = document.getElementById('simAckBox');
+    const runOkBtn = document.getElementById('simRunOk');
+    const runFailBtn = document.getElementById('simRunFail');
+
+    if (ackBox) {
+      ackBox.addEventListener('change', (e) => {
+        simState.acked = e.target.checked;
+      });
+    }
+    if (runOkBtn) {
+      runOkBtn.addEventListener('click', () => startSimRelease(true));
+    }
+    if (runFailBtn) {
+      runFailBtn.addEventListener('click', () => startSimRelease(false));
+    }
+  }
+
+  function startSimRelease(shouldPass) {
+    if (!simState.acked) {
+      simState.logs = [{ cls: 'warn', text: '[400 拦截] 请先勾选上方二次确认框后再触发发布！' }];
+      renderSimulator();
+      return;
+    }
+    clearSimTimers();
+    simState.status = 'running';
+    simState.logs = [];
+    renderSimulator();
+
+    const steps = shouldPass
+      ? [
+          { cls: '', text: '[1/6] 校验本机来源 127.0.0.1 与一次性防伪令牌... 通过' },
+          { cls: '', text: '[2/6] 检测正式环境 :8787 空闲状态并获取维护锁... 空闲，安全停服' },
+          { cls: 'ok', text: '[3/6] 执行完整数据库与产物备份（backup-workbench）... 快照校验通过' },
+          { cls: '', text: '[4/6] 按预览通过的同一 SHA 快进更新（git merge --ff-only a84f92c1e03b）... 完成' },
+          { cls: 'ok', text: '[5/6] 执行上线前全量门禁：typecheck 0 错 / test 244/244 通过 / build 2.9s... 全绿' },
+          { cls: 'ok', text: '[6/6] 重新拉起 :8787 → /api/health HTTP 200 → 回执落盘并自动回贴工单！[RELEASE_OK]' }
+        ]
+      : [
+          { cls: '', text: '[1/6] 校验本机来源 127.0.0.1 与一次性防伪令牌... 通过' },
+          { cls: '', text: '[2/6] 检测正式环境 :8787 空闲状态并获取维护锁... 空闲，安全停服' },
+          { cls: 'ok', text: '[3/6] 执行完整数据库与产物备份（backup-workbench）... 快照校验通过' },
+          { cls: '', text: '[4/6] 快进切至候选 SHA，执行全量门禁校验...' },
+          { cls: 'err', text: '[门禁拦截] 模拟检出 1 条核心测试回归失败，立即中止发布！' },
+          { cls: 'warn', text: '[自动回滚] 执行 git reset --hard 回滚源码 + 重建原版本前端包 + 拉起原版 :8787...' },
+          { cls: 'ok', text: '[保护完成] 正式环境 :8787 已恢复原版本（HTTP 200），失败详情已回贴工单，线上零受损！' }
+        ];
+
+    steps.forEach((step, idx) => {
+      const tid = setTimeout(() => {
+        simState.logs.push(step);
+        if (idx === steps.length - 1) {
+          simState.status = shouldPass ? 'released' : 'rolledback';
+        }
+        renderSimulator();
+        const box = document.getElementById('simLogBox');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, (idx + 1) * 420);
+      simState.timerIds.push(tid);
+    });
+  }
+
+  simOpenPreview.addEventListener('click', () => {
+    simState.view = 'preview';
+    renderSimulator();
+  });
+  simOpenConfirm.addEventListener('click', () => {
+    simState.view = 'confirm';
+    renderSimulator();
+  });
+  simResetBtn.addEventListener('click', () => {
+    clearSimTimers();
+    simState.view = 'confirm';
+    simState.status = 'pending';
+    simState.acked = false;
+    simState.logs = [];
+    renderSimulator();
+  });
+  renderSimulator();
+
+  
+  // ===== 3.5. Interactive 8 Real Setup Pitfalls =====
+  const pitfalls = [
+    {
+      cat: 'env',
+      tag: '环境底座 · 进程与状态',
+      tagCls: 'tag-blue',
+      title: '卡点 1：AI 客户端装好登录了，网页调度台却一直“离线”',
+      phenomenon: '本机已安装并登录本地 AI 命令行客户端，但网页调度面板持续提示连接不稳定或等待离线运行时，新建智能体也不接单。',
+      cause: '两件事撞在一起：① 后台联络进程最初是在受控工具子会话里启动的，Windows 在子会话退出时会自动回收连带子进程，导致刚启动就秒断；② 命令行创建的智能体默认处于离线态，未切为待命。',
+      fix: '改由独立系统终端常驻启动联络进程，并将小队全部智能体显式置为待命（idle），之后长期稳定在线。',
+      plain: '大白话讲法：“一开始工具窗口一关，里面拉起的后台联络员也被系统收走了，挪到独立系统终端常驻、再把智能体切回待命就稳了。”'
+    },
+    {
+      cat: 'env',
+      tag: '环境底座 · 目录隔离',
+      tagCls: 'tag-blue',
+      title: '卡点 2：正式目录带中文括号，且混着 80MB+ 临时大文件',
+      phenomenon: '正在跑业务的正式目录路径包含中文和括号，内部还夹杂 80 多兆的临时工具文件和各类运行缓存。',
+      cause: '大文件进入版本库会让每次切出隔离副本又慢又臃肿；中文与括号路径在 Windows 自动化命令下容易引发转义或寻路异常。',
+      fix: '先补齐忽略规则排除临时工具与缓存、给正式仓打上不可变生产基线标签，再克隆出一份干净的纯英文路径隔离开发仓专门给 AI 使用。',
+      plain: '大白话讲法：“先把正式店的垃圾文件清出清单、拍个安全快照，再单独复制一份纯英文路径的干净副本给 AI 干活，既快又不怕路径踩坑。”'
+    },
+    {
+      cat: 'env',
+      tag: '环境底座 · 系统兼容',
+      tagCls: 'tag-blue',
+      title: '卡点 3：Windows 策略拦脚本执行，中文提示易乱码',
+      phenomenon: '在 PowerShell 直接运行 npm 检查命令报执行策略权限错，自研中文脚本在旧版终端里出现乱码或把普通告警误判为失败。',
+      cause: 'Windows 默认安全策略禁止直接执行 .ps1 包装脚本；PowerShell 5.1 读取无 BOM 的 UTF-8 文件会误按本地编码解析中文。',
+      fix: '在团队规范中统一约定通过 npm.cmd 调用工程门禁，所有自动化脚本统一采用 UTF-8 BOM 编码并接入语法预检。',
+      plain: '大白话讲法：“Windows 默认防病毒会拦部分脚本入口，旧终端读中文还挑编码头；统一走安全调用入口加标准文件头，一次根治。”'
+    },
+    {
+      cat: 'env',
+      tag: '环境底座 · 依赖治理',
+      tagCls: 'tag-blue',
+      title: '卡点 4：同一份代码正式环境正常，干净隔离仓却编译报错',
+      phenomenon: '代码一字未改，正式目录类型检查 0 报错，但隔离仓干净安装依赖后，tsc --noEmit 直接报 TS2769 类型不兼容。',
+      cause: '正式目录沿用了历史依赖缓存侥幸躲过冲突；干净安装时，某个上传中间件类型包间接拉入了高版本 Express 类型定义，与项目实际版本冲突。',
+      fix: '在 workspace 配置中精准锁定该开发期类型包版本（零运行时依赖改动），让任何新副本 100% 稳定复现编译。',
+      plain: '大白话讲法：“线上靠老缓存蒙混过关了，干净环境一装就暴露第三方类型包偷偷升了级；锁死开发期类型版本后，不动一行线上代码就修通了。”'
+    },
+    {
+      cat: 'eng',
+      tag: '工程门禁 · 历史清债',
+      tagCls: 'tag-ok',
+      title: '卡点 5：首次跑全量自动体检，一口气扫出 14 条历史红灯',
+      phenomenon: '在隔离仓首次运行 244 条全量自动化测试时，只通过 230 条、失败 14 条，直接卡住受控发布门禁。',
+      cause: '逐条归因拆成三拨历史旧账：8 条是子进程继承了宿主机鉴权环境变量返回 401；1 条是模型升级后旧测试断言未改；5 条是业务校验加严后旧手选测试夹具漏传字段。',
+      fix: '坚持绝不放宽门禁、不绕过测试：先隔离测试进程环境变量，再立专项工单清零剩余 6 条历史漂移，把底盘修到 244/244 全绿。',
+      plain: '大白话讲法：“不是搭架子弄坏的，而是硬门禁帮我把以前攒的 14 条暗雷全扫出来了，顺手清干净才敢放心高频上线。”'
+    },
+    {
+      cat: 'eng',
+      tag: '工程门禁 · 提交身份',
+      tagCls: 'tag-ok',
+      title: '卡点 6：首次真改代码冒烟，AI 改完却“存不了档”',
+      phenomenon: 'AI 研发精准改好了目标代码并通过构建，但执行 git commit 存档时报错退出（Author identity unknown），工单主动阻塞。',
+      cause: '新克隆的纯英文隔离开发仓尚未配置仓库级提交人姓名和邮箱，版本系统拒绝接收匿名提交，导致无法产出 40 位精确 SHA。',
+      fix: '在隔离开发仓写入独立的提交人身份配置（所有后续 worktree 自动继承），并清理旧残留副本，后续提交全部一次成功。',
+      plain: '大白话讲法：“新建的隔离区忘了填‘提交人叫啥’，系统拒收匿名存档；补上署名配置后，后面每一单就全顺了。”'
+    },
+    {
+      cat: 'eng',
+      tag: '工程门禁 · 预览提速',
+      tagCls: 'tag-warn',
+      title: '卡点 7：搭建预览中继器时，秒级复用依赖目录命令报错',
+      phenomenon: '为避免每次构建预览都重装几百兆依赖，中继程序要给预览目录建联接复用隔离仓依赖，首次自测报路径语法错误。',
+      cause: 'Node 调用 cmd /c mklink 时，参数里的双引号被自动二次转义，导致系统把目标路径识别错乱。',
+      fix: '改为调用 Node.js 原生 fs.symlinkSync(..., "junction") 直接建目录联接，摆脱外壳命令转义问题，1 秒复用且自测全绿。',
+      plain: '大白话讲法：“用程序敲黑框命令建快捷方式时引号被多转义了一层，换成语言自带的原生联接接口，1 秒就搞定了。”'
+    },
+    {
+      cat: 'eng',
+      tag: '协同治理 · 唤醒与收摊',
+      tagCls: 'tag-ok',
+      featured: true,
+      title: '卡点 8：任务跑完不回聊、领队死板套娃、每单收摊弹目录红错',
+      phenomenon: '任务做完后领队没回到原聊天窗口发消息；删掉页面一小块内容被领队过度拆出 6 张子单；每单干完活平台收摊都弹临时目录删不掉的红字报错。',
+      cause: '三个小细节叠加：① 本机客户端落后服务端多个小版本，缺少原生「聊天唤醒」命令；② 领队模型选得过于死板较真，抓着微末细节无限开单；③ 临时工作区里建的依赖快捷方式交差前没顺手撤掉，导致 Windows 回收目录失败。',
+      fix: '将本机客户端升级到与服务端对齐的最新版本并写死原生聊天唤醒规则，完工自动回原聊天汇报；领队换回统筹果断的模型；在团队规范中写死“交差前顺手卸载依赖联接”，从此收摊零报错、协作丝滑。',
+      plain: '大白话讲法：“升完客户端打通了‘做完自动回聊天报信’，把爱钻牛角尖的领队换成更干脆的统筹角色，再补一条干完活顺手撤掉临时快捷方式的收摊规矩，协作摩擦直接归零。”'
+    },
+    {
+      cat: 'live',
+      tag: '红线审计 · 高光亮点',
+      tagCls: 'tag-danger',
+      featured: true,
+      title: '卡点 9：代码明明 244/244 全绿，领队却主动踩刹车！（AI 反向审出脚本隐患）',
+      phenomenon: '研发交出 244/244 全绿的满分作业后，领队复核完毕却拒绝发出“提交预览”指令，把父单标成阻塞。',
+      cause: '领队尽责反查了我们自研的预演脚本与中继器，发现脚本在“只做预演检查、还没真上线”时，会向正式仓 .git 隐藏目录拉取对比对象——虽不改运行代码，但碰了“绝不写正式仓元数据”的红线。',
+      fix: '立刻将对比方向反转：仅只读读取正式仓当前版本号，把对比拉取全部放进隔离仓完成，并补上 --no-optional-locks 禁止刷新正式仓索引缓存，实现真正的 100% 字节级纯只读。',
+      plain: '大白话讲法（面试必讲！）：“最让我觉得这套体系立住了的事，就是领队按我定的死规矩，反过来帮我抓出了自己预演脚本会碰正式店隐藏目录的死角——安全红线真的起作用了！”'
+    },
+    {
+      cat: 'live',
+      tag: '实弹上线 · 鉴权与救活备份',
+      tagCls: 'tag-danger',
+      featured: true,
+      title: '卡点 10：首次真点上线被停服脚本拦住，顺手救活隐藏 4 天的定时备份',
+      phenomenon: '首次在确认页点击“确认此版上线”时，第一步安全停服报错中止，且页面黑框里的中文日志显示为乱码。',
+      cause: '查看停服日志发现：正式环境开启了登录鉴权，而旧停服脚本仍调用需登录的业务接口核对在途任务，直接返回 401 被拒——更意外的是，历史日志暴露出正式环境每天下班的定时全盘备份已因此默默失败了 4 天！同时 PowerShell 5.1 输出默认走本地编码，被中继器按 UTF-8 读取导致乱码。',
+      fix: '给停服脚本增加鉴权回退：遇 401 时改用“公开健康接口 + 只读 SQLite 查询在途任务”，一举修通一键上线与每日定时备份；脚本顶部统一声明 UTF-8 输出编码，页面日志立刻清晰无乱码。',
+      plain: '大白话讲法：“第一次点上线虽然被拦了，但顺着日志挖出正式店每天定时备份已经默默失效 4 天的隐患，改完一键上线通了、老备份也一起救活了。”'
+    },
+    {
+      cat: 'live',
+      tag: '实弹上线 · 1秒快照提速',
+      tagCls: 'tag-ok',
+      featured: true,
+      title: '卡点 11：全盘备份拷 12,000 张图撞上 5 分钟超时 → 重构为 1.02 秒数据库快照',
+      phenomenon: '修完停服再点上线，日志一路刷出“已复制并核验 12000 个文件”，跑满 5 分钟被中继器超时掐断，正式服务停在半路未拉起（但代码和数据零受损）。',
+      cause: '发布脚本直接复用了原本给下班用的全盘大备份脚本，把共享盘里上万张商品与素材图全部重拷一遍，杀鸡用牛刀撞上了 5 分钟超时上限；实际上发代码根本不碰图片。',
+      fix: '先清维护锁秒级恢复正式服务；将上线前备份拆分为“SQLite 官方热备 + 完整性与外键校验 + 自动保留最近 10 份”，全盘图片备份留给每日下班定时任务，同时将发布超时放宽至 15 分钟。改造后实测 114MB 数据库备份仅耗时 1.02 秒，1 分钟丝滑完成首次真实受控上线！',
+      plain: '大白话讲法：“发个小代码不该去重拷上万张共享盘图片；拆成‘上线前 1 秒数据库完整性快照 + 每天下班全盘图片备份’后，整套上线 1 分钟丝滑全绿，并自动回贴工单！”'
+    },
+    {
+      cat: 'live',
+      tag: '架构治本 · 工具业务分家',
+      tagCls: 'tag-blue',
+      featured: true,
+      title: '卡点 12：运维工具混在业务仓、网页换模型卡上线与权限排雷 → 彻底分家治本',
+      phenomenon: '每次改发布工具都会顶掉正在排队的业务验收卡；在正式网页里换个备用模型就会报“工作区有未提交改动”拒发；新开工具窗口停服时报拒绝访问。',
+      cause: '三个架构混装问题：① 预览和发布小工具放进了业务仓库里，改工具就会推进业务版本号导致旧单作废；② 网页运行配置文件被纳入版本控制，网页一改设置仓库就变脏；③ 正式服务以管理员身份运行，普通权限窗口或残留旧窗口占着端口导致无权停服。',
+      fix: '做了一次彻底的“运维与业务分家”：把中继器、预览与发布脚本全部搬到独立运维目录，业务小队只改业务代码；发布器内置运行时配置白名单，上线前自动暂存网页模型配置、门禁完再原样还原；启动发布台统一使用管理员终端并清理旧端口进程，彻底根治连环卡壳。',
+      plain: '大白话讲法（架构加分题！）：“吃过几次亏后我做了一次彻底分家——把‘修路的工具’搬出‘要修的房子’，再让发布器自动保护网页里调好的模型配置，从此改工具不撞业务、改设置不卡上线！”'
+    }
+  ];
+
+  let activePitCat = 'all';
+  const pitFilters = document.getElementById('pitFilters');
+  const pitGrid = document.getElementById('pitGrid');
+
+  function renderPitfalls() {
+    const filtered = activePitCat === 'all' ? pitfalls : pitfalls.filter(p => p.cat === activePitCat);
+    pitGrid.innerHTML = filtered.map(p => `
+      <div class="pit-card ${p.featured ? 'featured' : ''}">
+        <div class="pit-head">
+          <h3>${p.title}</h3>
+          <span class="tag ${p.tagCls}">${p.tag}</span>
+        </div>
+        <div class="pit-row"><strong>现象：</strong>${p.phenomenon}</div>
+        <div class="pit-row"><strong>原因：</strong>${p.cause}</div>
+        <div class="pit-row"><strong>解法：</strong>${p.fix}</div>
+        <div class="pit-plain">🎤 ${p.plain}</div>
+      </div>
+    `).join('');
+  }
+
+  pitFilters.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pit-filter-btn');
+    if (!btn) return;
+    activePitCat = btn.dataset.cat;
+    pitFilters.querySelectorAll('.pit-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderPitfalls();
+  });
+  renderPitfalls();
+
+  // ===== 4. 8 High-Frequency Interview Q&A =====
+  const qaItems = [
+    {
+      tag: '工程架构',
+      tagCls: 'tag-blue',
+      q: '1. 你这套流程和传统的 GitLab CI / Jenkins 有什么区别？为什么不直接用现成的？',
+      a: '传统 CI/CD 解决的是“人写完代码之后怎么自动编译部署”；但我这套往前多管了一大截——它管的是<strong>“AI 作为不确定的执行者，从接需求、拆分工、写代码、交证据到人工验收上线”的全过程治理</strong>。而且我们的业务跑在轻量化单机/内网环境，用零依赖的本机中继器 + Git worktree + 现有构建脚本，半天就能落地，维护成本几乎为零；如果换到大团队有 GitLab CI，这套“多智能体分工 + 证据回执 + 所见即所发”的思路也能无缝接到 CI/CD 上。',
+      bonus: '加分点：先肯定成熟工具的价值，再讲清“业务体量匹配方案复杂度”，体现务实架构观。'
+    },
+    {
+      tag: '安全治理',
+      tagCls: 'tag-danger',
+      q: '2. AI 自己能跑命令改代码，你怎么防止它把正式数据库删了、或者把 API Key 传出去？',
+      a: '我不是靠“在提示词里求 AI 别乱动”——提示词只是软约束，真正靠得住的是<strong>三层硬隔离</strong>：第一，AI 只能进隔离开发仓的临时副本，物理上不在正式目录；第二，预览服务在应用启动代码里写死了安全校验，只要开启隔离模式，敢连正式端口 8787、正式库目录或共享盘就直接抛错拒绝启动，且强制清空收费生图密钥；第三，发布脚本配了路径黑名单，任何改动敢沾到 <code>.env</code>、<code>data/</code>、<code>*.dpapi</code> 密钥文件，预演阶段就会硬拦截。',
+      bonus: '加分点：面试官非常看重“软约束（提示词）vs 硬约束（物理与代码级拦截）”的区分意识。'
+    },
+    {
+      tag: '协作设计',
+      tagCls: 'tag-ok',
+      q: '3. 为什么要拆成领队、设计、研发三个 AI 角色？用一个最强模型直接干完不更快吗？',
+      a: '我踩过单窗口的坑：一个窗口既要懂业务、又要做交互设计、又要写代码查 Bug，上下文拉长后很容易顾此失彼，而且它天生有“报喜不报忧”的倾向，经常改一半就宣布完成。拆成三个角色后，每个角色的上下文极其干净，最关键是实现了<strong>“裁判和运动员分离”</strong>——研发只能交精确版本号和测试数字，领队只负责冷血核对证据，证据不齐直接打回。速度看起来多一步，但返工和线上故障率大幅下降。',
+      bonus: '加分点：把“多智能体”讲成“组织管理里的权责制衡”，产品和研发面试官一听就秒懂。'
+    },
+    {
+      tag: '交付一致性',
+      tagCls: 'tag-blue',
+      q: '4. 你怎么保证业务同事在预览页看到的效果，和最后上线到正式环境的是同一份代码？',
+      a: '核心就四个字：<strong>锚定 SHA</strong>。研发提交后产出唯一的 40 位 Git Commit SHA，中继器构建 8799 预览用的是这个 SHA，同时生成上线确认链接时也把这个 SHA 写死在链接和防伪令牌里。确认上线时，发布脚本绝不会重新拉最新分支，而是严格按这个 SHA 做快进合并（<code>ff-only</code>）。这样从代码层保证了“预览看到哪一版，上线就百分百是哪一版”。',
+      bonus: '加分点：顺带点出“快进合并”还能防止误覆盖线上已有更新，工程严谨度拉满。'
+    },
+    {
+      tag: '高可用与容错',
+      tagCls: 'tag-warn',
+      q: '5. 如果你点确认上线时，正式环境正好有同事在跑任务怎么办？如果发布到一半失败了呢？',
+      a: '这两个场景我都做了兜底：第一，发布前脚本会先拿维护锁并检查线上状态，如果检测到有任务正在执行，安全停服脚本会直接拒绝停服并中止发布，等空闲再发，绝不强杀正在干活的业务；第二，停服后先跑完整数据库和产物备份才切版本，切完版本还会重跑类型检查、全量测试和构建——只要任何一步报错，catch 分支会自动把源码回滚到上一个版本号并重新构建原版前端包，再把正式服务拉起来，保证最坏情况也是“没发上去，但线上完好无损”。',
+      bonus: '加分点：体现你考虑到了“异常路径”和“回滚后产物一致性（dist 也要回滚）”，这是资深工程师的思维。'
+    },
+    {
+      tag: '排障实战',
+      tagCls: 'tag-blue',
+      q: '6. 整个落地过程里，哪个问题让你印象最深？你怎么定位的？',
+      a: '印象最深的是隔离仓首次构建失败那次：同一份代码在正式目录能过类型检查，到了干净隔离仓却报类型不兼容。我没有去硬改业务代码绕过去，而是对比两边依赖树和锁文件，发现是某个上传中间件的类型包间接拉进了 Express v5 的类型定义。最终我只在 workspace 配置里锁定了这个开发期类型包版本，零业务改动就让任何新副本都能 100% 稳定编译。',
+      bonus: '加分点：展示“先定位根因、最小化精准修复、不引入副作用”的排障习惯。'
+    },
+    {
+      tag: '产品边界',
+      tagCls: 'tag-warn',
+      q: '7. 如果遇到很模糊的探索型需求，或者涉及核心架构大改，这套 AI 流水线还适用吗？',
+      a: '坦白讲，不适合直接扔给 AI 自动跑。AI 流水线放大的前提是“输入清晰、标准可验证”。如果是从 0 到 1 探索模糊需求，或者动到底层数据库大迁移，我依然会坚持<strong>人先主导</strong>：先跟业务对齐原型、写清核心约束和分阶段计划，把大任务切成边界清晰、能写自动化测试的小阶段，再交给流水线高频推进。',
+      bonus: '加分点：不神化 AI，知道什么时候该人拍板、什么时候该系统跑，这是团队最信任的特质。'
+    },
+    {
+      tag: '可复用性',
+      tagCls: 'tag-ok',
+      q: '8. 如果加入我们公司，这套方法论能复用到更大的团队项目里吗？需要怎么调整？',
+      a: '核心骨架完全通用，因为“角色分工 + 隔离开发 + 自动化门禁 + 精确版本预览与回滚”本身就是软件工程的通用规范。如果换到更大规模的公司团队，只需要做三处顺滑升级：一是把本机中继器迁到公司内网常驻服务器（7×24 运行）；二是把上线确认页接入公司统一的 SSO/权限体系，按角色控制谁能点上线；三是把单机快进发布换成对接公司现有的 PR 审批和 CI/CD 流水线。',
+      bonus: '加分点：证明你不是只会写“只适合自己电脑的野路子”，而是懂怎么向企业级架构演进。'
+    }
+  ];
+
+  const qaList = document.getElementById('qaList');
+  qaList.innerHTML = qaItems.map((item, idx) => `
+    <div class="qa-item ${idx === 0 ? 'open' : ''}">
+      <button type="button" class="qa-q">
+        <span class="qa-q-left">
+          <span class="tag ${item.tagCls}">${item.tag}</span>
+          <span>${item.q}</span>
+        </span>
+        <span class="qa-arrow">▼</span>
+      </button>
+      <div class="qa-a">
+        <p>${item.a}</p>
+        <div class="qa-bonus">🎯 <strong>面试官想听到的信号：</strong>${item.bonus}</div>
+      </div>
+    </div>
+  `).join('');
+
+  qaList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.qa-q');
+    if (!btn) return;
+    btn.closest('.qa-item').classList.toggle('open');
+  });
+})();
+</script>
+</body>
+</html>

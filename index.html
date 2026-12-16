@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jianrui Huang (黄健锐) · AI 业务落地工程师（FDE）作品集</title>
+  <meta name="description" content="黄健锐（Jianrui Huang）的 AI 业务落地工程师（FDE）工程实践作品集：美妆电商买家秀 AI 工作台、多 Agent 受控交付体系、抖店评价售后晨检监控、千牛订单核对自动化。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-cta {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #fff !important;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-cta:hover { background: var(--accent); transform: translateY(-1px); }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .hero {
+      padding: 64px 0 42px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(37, 99, 235, 0.15);
+    }
+
+    .badge.green {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(5, 150, 105, 0.16);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      max-width: 760px;
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover { border-color: #cbd5e1; background: var(--surface-soft); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    section { padding: 34px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .demo-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .demo-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .demo-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .demo-card h3 {
+      font-size: 18.5px;
+      font-weight: 750;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .demo-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .demo-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .project-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .project-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .project-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .project-status.staging {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .project-card h3 {
+      font-size: 17px;
+      font-weight: 750;
+      line-height: 1.35;
+    }
+
+    .project-summary {
+      font-size: 13.8px;
+      color: var(--text-secondary);
+    }
+
+    .project-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .project-points li {
+      position: relative;
+      padding-left: 16px;
+    }
+
+    .project-points li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .stack-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .stack-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .stack-card p {
+      font-size: 13.2px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      font-weight: 500;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    @media (max-width: 860px) {
+      .metrics-grid, .stack-grid { grid-template-columns: repeat(2, 1fr); }
+      .demo-grid, .projects-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 40px 0 28px; }
+      .metrics-grid, .stack-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>Jianrui Huang · FDE Portfolio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demos">在线交互演示</a>
+        <a href="#projects">核心落地项目</a>
+        <a href="#stack">工具栈</a>
+        <a class="nav-cta" href="https://github.com/Mkid777" target="_blank" rel="noopener">GitHub @Mkid777</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="badge">AI 业务落地工程师（FDE）</span>
+        <span class="badge green">电商运营 / 客服 / 品控一线实战</span>
+      </div>
+      <h1>把 AI 真正做进业务日常，<br />而不只是停留在 Demo。</h1>
+      <p class="hero-sub">
+        我是 <strong>黄健锐（Jianrui Huang）</strong>，坐标广州，专注电商与日化消费品场景的 AI 提效落地。
+        擅长拆解一线运营、客服与品控的重复流程，用 <strong>Codex / Antigravity / Multica</strong>、<strong>影刀 RPA</strong>、<strong>n8n</strong> 与 <strong>Python / 全栈 Web</strong> 快速交付生产工具，并做好效果评测、数据合规隔离、受控上线与非技术团队培训陪跑。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="ai-delivery-portfolio.html">打开多 Agent 受控交付演示页 →</a>
+        <a class="btn btn-secondary" href="multica-playbook.html">查看 Multica 团队协作实战手册</a>
+        <a class="btn btn-secondary" href="https://github.com/Mkid777" target="_blank" rel="noopener">访问 GitHub 主页</a>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value">30+ 运营</div>
+          <div class="metric-label">美妆买家秀工作台常态化日用近 3 个月</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">提效 60%+</div>
+          <div class="metric-label">单批 40 组图文素材 90min → 30min</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">提速 3–4×</div>
+          <div class="metric-label">千牛核单 5–7s → 1.3–1.7s，稳跑 3h20m+</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">隔离预览上线</div>
+          <div class="metric-label">多 Agent 分工开发 + 人工拍板 + 自动回退</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demos">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">在线可交互展示页</h2>
+          <p class="section-desc">以下两个单文件交互站点已脱敏上线，支持直接点击体验架构流程、提示词库与面试问答。</p>
+        </div>
+      </div>
+
+      <div class="demo-grid">
+        <a class="demo-card" href="ai-delivery-portfolio.html">
+          <div>
+            <span class="demo-tag">交互式架构演示 · 支持演示 / 提词双模式</span>
+            <h3>面向生产环境的 AI 多智能体受控研发交付流水线（v2）</h3>
+            <p>
+              完整还原单人高频维护 30+ 人日用系统时，如何通过“三层物理隔离 + 隔离预览 + 所见即所发受控上线 + 12 个真实踩坑复盘”消除 AI 改坏生产环境的风险。
+            </p>
+          </div>
+          <div class="demo-footer">
+            <span>立即打开在线演示页</span>
+            <span>↗</span>
+          </div>
+        </a>
+
+        <a class="demo-card" href="multica-playbook.html">
+          <div>
+            <span class="demo-tag">团队操作手册 · 含可勾选自检清单</span>
+            <h3>Multica AI 研发团队管理与协作方法论｜实战学习手册</h3>
+            <p>
+              沉淀从 0 到 1 建队的 6 步闭环交互流程图、“铁三角”角色分工与可复制提示词库、三通道主动提醒机制、以及 31 张真实需求单的演进复盘。
+            </p>
+          </div>
+          <div class="demo-footer">
+            <span>立即打开实战手册</span>
+            <span>↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">四个核心业务落地案例</h2>
+          <p class="section-desc">均来自真实电商业务一线痛点，按“业务痛点 → 工程机制 → 验证结果”梳理；脱敏代码仓与模板将陆续开源关联。</p>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+        <article class="project-card">
+          <div class="project-top">
+            <span class="project-num">Case 01 · 生产级内部工具</span>
+            <span class="project-status">已规模落地</span>
+          </div>
+          <h3>美妆电商买家秀图文 AI 生产工作台</h3>
+          <p class="project-summary">
+            解决 4 个美妆运营小组手工找图、改写、建 40 个文件夹归档耗时 90 分钟、易串卖点与撞图返工的问题。
+          </p>
+          <ul class="project-points">
+            <li>拆分“商品事实”与“链接卖点”防写串，按 4 组隔离素材并轮换取图防撞图。</li>
+            <li>用 80 条真实样本实测对比 GPT / Grok / Gemini 选型，结合查重与人工核字再生图。</li>
+            <li>编写《员工培训讲义》并全量汉化报错，推动 30+ 运营日用近 3 个月，覆盖约 70% 日常业务，沉淀 1800+ 素材组。</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">TypeScript / React</span>
+            <span class="chip">FastAPI / SQLite</span>
+            <span class="chip">多模型评测</span>
+            <span class="chip">GPT Image</span>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-top">
+            <span class="project-num">Case 02 · 受控 AI 研发交付</span>
+            <span class="project-status">在线可体验</span>
+          </div>
+          <h3>多 Agent 协作与安全发布流程</h3>
+          <p class="project-summary">
+            针对单人借助 AI 高频迭代 30+ 人日用线上系统容易改坏功能的问题，建立受控协作与发布流水线。
+          </p>
+          <ul class="project-points">
+            <li>基于 Multica 拆解“领队拆单 → 设计出蓝图 → 研发编码测试”，独立副本开发不直改正式环境。</li>
+            <li>发布脚本与业务代码物理分离；每次改动自动产出免登隔离预览链接，不碰生产数据与付费接口。</li>
+            <li>人工确认上线，更新前自动备份数据并保护网页配置，校验失败自动回退。</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">Multica</span>
+            <span class="chip">Codex</span>
+            <span class="chip">Git Worktree</span>
+            <span class="chip">隔离预览 & 自动回退</span>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-top">
+            <span class="project-num">Case 03 · 电商风控与本地合规</span>
+            <span class="project-status staging">脱敏仓整理中</span>
+          </div>
+          <h3>抖店评价与售后晨检监控系统</h3>
+          <p class="project-summary">
+            打通抖店评价与售后割裂页面，解决每日人工跨表核查耗时、易漏高星追评安全隐患与重复客诉的痛点。
+          </p>
+          <ul class="project-points">
+            <li>整合近 7 天评价与售后双表，按 P1（安全隐患/争议）→ P2（冲突/待办）→ P3（高频重复）分级输出复核清单。</li>
+            <li>影刀 RPA + 本地 n8n 联动，真实数据与商品 ID 本机隔离不出内网，加入 1 小时时效校验拦截旧表误报。</li>
+            <li>另用脱敏模拟数据搭建 AI 演示版：规则算底数、大模型只输出复核建议，规避 AI 算错数或幻觉。</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">影刀 RPA</span>
+            <span class="chip">n8n</span>
+            <span class="chip">规则与 AI 分层</span>
+            <span class="chip">本地数据隔离</span>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-top">
+            <span class="project-num">Case 04 · 客服高频自动化</span>
+            <span class="project-status staging">脱敏仓整理中</span>
+          </div>
+          <h3>千牛订单买家昵称自动化核对工具</h3>
+          <p class="project-summary">
+            解决客服与运营海量订单逐条查昵称、按规则筛单并截屏留证的高重复劳动痛点。
+          </p>
+          <ul class="project-points">
+            <li>影刀 RPA + Python 联动，单条核对由人工 5–7 秒压缩至 1.3–1.7 秒（提速 3–4 倍），实测稳跑 3 小时 20 分钟+。</li>
+            <li>针对千牛点击后搜索框收起中断问题，内置报错自动重定位并重查当前单，且不拖慢正常速率。</li>
+            <li>采用本机 RapidOCR + 界面双重核验，做到只查不改、屏蔽商家号、数据不出本机、支持断点续跑；通过 134 项测试，实测完成 1114 条全量核对。</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">Python</span>
+            <span class="chip">影刀 RPA</span>
+            <span class="chip">RapidOCR</span>
+            <span class="chip">容错与断点续跑</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">真实日常工具栈</h2>
+          <p class="section-desc">只列自己在真实业务交付中高频使用的工具与工程链路。</p>
+        </div>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-card">
+          <h4>AI 编程与多 Agent</h4>
+          <p>Codex、Antigravity、Multica；多角色分工、隔离分支开发与测试自检。</p>
+        </div>
+        <div class="stack-card">
+          <h4>大模型与多模态 API</h4>
+          <p>DeepSeek、GPT、Grok、Gemini、GPT Image；样本盲测选型、结构化校验与防幻觉兜底。</p>
+        </div>
+        <div class="stack-card">
+          <h4>自动化与 RPA / 工作流</h4>
+          <p>影刀 RPA、n8n 工作流、RapidOCR 本机识别、桌面自动化容错与断点续跑。</p>
+        </div>
+        <div class="stack-card">
+          <h4>开发、数据与部署</h4>
+          <p>Python、SQL / SQLite、TypeScript / React / FastAPI / Node.js、腾讯云轻量服务器与 Linux 运维。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Jianrui Huang (黄健锐) · AI Business Implementation Engineer (FDE)</span>
+      <div class="footer-links">
+        <a href="https://github.com/Mkid777" target="_blank" rel="noopener">GitHub</a>
+        <a href="ai-delivery-portfolio.html">多 Agent 交付演示</a>
+        <a href="multica-playbook.html">Multica 实战手册</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
