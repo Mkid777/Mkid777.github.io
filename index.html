@@ -334,9 +334,10 @@
       color: var(--emerald);
     }
 
-    .project-status.staging {
-      background: var(--amber-soft);
-      color: var(--amber);
+    .project-card .btn {
+      align-self: flex-start;
+      padding: 8px 14px;
+      font-size: 13px;
     }
 
     .project-card h3 {
@@ -547,7 +548,7 @@
       <div class="section-head">
         <div>
           <h2 class="section-title">四个核心业务落地案例</h2>
-          <p class="section-desc">均来自真实电商业务一线痛点，按“业务痛点 → 工程机制 → 验证结果”梳理；脱敏代码仓与模板将陆续开源关联。</p>
+          <p class="section-desc">四个案例来自电商一线。交付数据取自原业务，公开示例使用合成数据，可查看架构、运行演示或阅读实战手册。</p>
         </div>
       </div>
 
@@ -555,7 +556,7 @@
         <article class="project-card">
           <div class="project-top">
             <span class="project-num">Case 01 · 生产级内部工具</span>
-            <span class="project-status">已规模落地</span>
+            <span class="project-status">架构与模板已公开</span>
           </div>
           <h3>美妆电商买家秀图文 AI 生产工作台</h3>
           <p class="project-summary">
@@ -572,6 +573,7 @@
             <span class="chip">多模型评测</span>
             <span class="chip">GPT Image</span>
           </div>
+          <a class="btn btn-secondary" href="https://github.com/Mkid777/beauty-ugc-ai-workbench" target="_blank" rel="noopener">GitHub · 查看架构与评测模板 →</a>
         </article>
 
         <article class="project-card">
@@ -594,12 +596,13 @@
             <span class="chip">Git Worktree</span>
             <span class="chip">隔离预览 & 自动回退</span>
           </div>
+          <a class="btn btn-secondary" href="ai-delivery-portfolio.html">查看协作与发布案例 →</a>
         </article>
 
         <article class="project-card">
           <div class="project-top">
             <span class="project-num">Case 03 · 电商风控与本地合规</span>
-            <span class="project-status staging">脱敏仓整理中</span>
+            <span class="project-status">离线演示已开源</span>
           </div>
           <h3>抖店评价与售后晨检监控系统</h3>
           <p class="project-summary">
@@ -616,12 +619,13 @@
             <span class="chip">规则与 AI 分层</span>
             <span class="chip">本地数据隔离</span>
           </div>
+          <a class="btn btn-secondary" href="https://github.com/Mkid777/doudian-review-monitor-n8n" target="_blank" rel="noopener">GitHub · 运行晨检演示 →</a>
         </article>
 
         <article class="project-card">
           <div class="project-top">
             <span class="project-num">Case 04 · 客服高频自动化</span>
-            <span class="project-status staging">脱敏仓整理中</span>
+            <span class="project-status">离线演示已开源</span>
           </div>
           <h3>千牛订单买家昵称自动化核对工具</h3>
           <p class="project-summary">
@@ -638,6 +642,7 @@
             <span class="chip">RapidOCR</span>
             <span class="chip">容错与断点续跑</span>
           </div>
+          <a class="btn btn-secondary" href="https://github.com/Mkid777/qianniu-order-checker-rpa" target="_blank" rel="noopener">GitHub · 运行离线核验示例 →</a>
         </article>
       </div>
     </section>

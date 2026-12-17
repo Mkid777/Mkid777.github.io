@@ -896,7 +896,7 @@
           <li><strong>1. 物理级环境隔离，线上零接触</strong><span>正式环境（<code>:8787</code>）与 AI 开发仓彻底拆分，AI 只在独立临时副本干活，生产库、密钥、共享盘、付费生图全部代码级硬拦截。</span></li>
           <li><strong>2. 权责分离 + 证据交差，拒绝口头汇报</strong><span>拆成领队、架构设计、研发执行 3 角色；领队不写代码，研发必须交出 40 位精确 Commit SHA + 自动化测试实测计数才允许转审。</span></li>
           <li><strong>3. 自动部署局域网预览，点开就能验</strong><span>复核通过后触发本机中继器，自动构建独立预览站（<code>:8799</code>）并在工单弹出链接，同事免登即可打开体验。</span></li>
-          <li><strong>4. “所见即所发”受控发布台，自带安全气囊</strong><span>上线确认页锁死仅本机（<code>127.0.0.1:8798</code>），核对 Diff 勾选后自动停服检查 → 完整备份 → 快进同一 SHA → 门禁失败自动回滚。</span></li>
+          <li><strong>4. “所见即所发”受控发布台，自带安全气囊</strong><span>上线确认页仅允许本机访问，核对 Diff 勾选后自动停服检查 → 完整备份 → 快进同一 SHA → 门禁失败自动回滚。</span></li>
         </ul>
       </div>
     </div>
@@ -937,7 +937,7 @@
 
     <div class="cue-box">
       <div class="cue-title">🎤 这页 60 秒口语讲法（边讲边点下方仿真器！）</div>
-      <p>“这里是我最花心思的地方——三层隔离加中继确认。开发层在独立副本里随便折腾；预览层开在 8799 局域网，强制开启隔离模式，不连正式库也不调付费接口，方便同事点开看效果；最关键是上线确认页锁死在 127.0.0.1:8798 只有我本机能打开。下面这个黑框就是我实际落地的交互还原，我可以现场点一下给您看：点‘正常发布’怎么走备份和验活，再点‘模拟失败’看门禁拦下来后怎么自动回滚。”</p>
+      <p>“这里是我最花心思的地方——三层隔离加中继确认。开发层在独立副本里随便折腾；预览层开在 8799 局域网，强制开启隔离模式，不连正式库也不调付费接口，方便同事点开看效果；最关键是上线确认页只有我本机能打开。下面这个黑框就是我实际落地的交互还原，我可以现场点一下给您看：点‘正常发布’怎么走备份和验活，再点‘模拟失败’看门禁拦下来后怎么自动回滚。”</p>
     </div>
 
     <div class="grid-3">
@@ -956,7 +956,7 @@
           <span class="tag tag-ok">第二层 · 预览隔离</span>
           <span style="font-size:12px;color:var(--muted);">局域网可看</span>
         </div>
-        <h3>自动构建预览站（0.0.0.0:8799）</h3>
+        <h3>自动构建预览站（隔离试用）</h3>
         <p>中继器监听领队触发指令，按精确 SHA 检出构建并注入隔离环境变量：独立空库、禁连共享盘、清空生图密钥，同事免登即可验收。</p>
         <div class="layer-meta">WORKBENCH_PRACTICE=1<br/>禁占 8787 · 禁连共享盘 · 禁付费生图</div>
       </div>
@@ -966,9 +966,9 @@
           <span class="tag tag-warn">第三层 · 发布隔离</span>
           <span style="font-size:12px;color:var(--muted);">仅本机可点</span>
         </div>
-        <h3>受控发布确认台（127.0.0.1:8798）</h3>
+        <h3>受控发布确认台（仅本机）</h3>
         <p>硬绑定本机回环地址，GET 只看改动文件清单，POST 需二次勾选 + 一次性令牌防重放；触发停服锁 → 完整备份 → 快进精确 SHA → 门禁/回滚。</p>
-        <div class="layer-meta">127.0.0.1:8798 → 正式店 :8787<br/>失败自动 reset + 重建恢复原版本</div>
+        <div class="layer-meta">本机确认入口 → 正式店 :8787<br/>失败自动 reset + 重建恢复原版本</div>
       </div>
     </div>
 
@@ -996,7 +996,7 @@
             </div>
             <div>已完成子单复核：<code>typecheck</code> 0 错，全量测试 <strong>244/244 通过</strong>，构建通过。</div>
             <div style="margin-top:8px;font-family:var(--font-mono);font-size:12px;color:#93c5fd;background:#0b0e14;padding:6px 8px;border-radius:6px;">
-              提交预览 a84f92c1e03b7f4d219c6e80b51d3f7c9e2a4018 /tasks
+              提交预览 &lt;示例版本号&gt; /tasks
             </div>
           </div>
 
@@ -1154,7 +1154,7 @@
       role: '本机中继器 · :8799',
       badge: '业务同事点开就能验',
       bizSummary: '领队复核通过后在父单发一句“提交预览 + 版本号”，我写的中继程序 10 秒内自动感应：把这一版代码打包跑在一个局域网预览地址上，并在工单评论区自动弹出「打开此版预览」和「确认此版上线」两个入口。',
-      techSummary: '零依赖 Node.js 中继服务（relay-server.mjs）轮询工单触发语 → 先执行发布脚本 DRY-RUN 校验黑名单 → 在独立 checkout 目录检出精确 SHA 并构建 → 以 WORKBENCH_PRACTICE=1 拉起 0.0.0.0:8799（空隔离库、清空 API Key），验活 HTTP 200 后回贴带一次性防伪令牌的验收卡片。',
+      techSummary: '零依赖 Node.js 中继服务（relay-server.mjs）轮询工单触发语 → 先执行发布脚本 DRY-RUN 校验黑名单 → 在独立 checkout 目录检出精确 SHA 并构建 → 以 WORKBENCH_PRACTICE=1 启动隔离预览（空隔离库、清空 API Key），验活 HTTP 200 后回贴带一次性防伪令牌的验收卡片。',
       deliverables: ['局域网可访问的隔离预览地址（:8799）', '仅本机可访问的确认上线链接（:8798）', '自动关联工单号的验收卡片'],
       guard: '预览站强制开启 PRACTICE 安全模式：禁占 8787、禁连共享盘、禁恢复付费生图队列。'
     },
@@ -1164,7 +1164,7 @@
       role: '人工确认 · :8798 → :8787',
       badge: '所见即所发，自带安全气囊',
       bizSummary: '业务同事在预览页验收满意后，只有我本机能点开“确认此版上线”。确认页会列出这次要改的所有文件，我勾选确认后，系统自动检查线上是否空闲、先做完整备份、再按预览通过的同一版本更新并验活，结果自动回贴到工单。',
-      techSummary: '确认页硬锁 127.0.0.1:8798：GET 仅渲染 Diff 清单，POST 校验一次性令牌与勾选状态 → 获取维护锁并安全停服（有进行中任务自动拒绝）→ 执行完整数据库与产物备份 → git merge --ff-only 精确 SHA → 跑完三道门禁（任一失败自动 git reset --hard 并重建恢复原版 dist）→ 重启 8787 验活并落盘 JSON 发布回执。',
+      techSummary: '确认页只接受本机请求：GET 仅渲染 Diff 清单，POST 校验一次性令牌与勾选状态 → 获取维护锁并安全停服（有进行中任务自动拒绝）→ 执行完整数据库与产物备份 → git merge --ff-only 精确 SHA → 跑完三道门禁（任一失败自动 git reset --hard 并重建恢复原版 dist）→ 重启 8787 验活并落盘 JSON 发布回执。',
       deliverables: ['带时间戳的发布前完整快照备份', '与预览字节级一致的线上版本', '落盘回执 JSON + 工单自动上线通知'],
       guard: '做到“预览即上线对象”+“门禁失败自动回滚”+“令牌一次性消费防重放”。'
     }
@@ -1276,7 +1276,7 @@
     if (simState.view === 'preview') {
       simRightPane.innerHTML = `
         <div class="sim-urlbar">
-          <span>🌐 http://&lt;局域网IP&gt;:8799/tasks</span>
+          <span>🌐 隔离预览 / 示例任务列表</span>
           <span style="color:#4ade80;">局域网同事可直接打开</span>
         </div>
         <div style="background:#0f291e;border:1px solid #166534;color:#86efac;padding:10px 12px;border-radius:8px;font-size:12.5px;">
@@ -1312,11 +1312,11 @@
     const disabled = simState.status === 'running' || simState.status === 'released';
     const tokenBadge = simState.status === 'released'
       ? '<span style="color:#94a3b8;">一次性令牌已消费</span>'
-      : '<span style="color:#fbbf24;">仅本机 127.0.0.1 可访问</span>';
+      : '<span style="color:#fbbf24;">仅允许本机访问</span>';
 
     simRightPane.innerHTML = `
       <div class="sim-urlbar">
-        <span>🔒 http://127.0.0.1:8798/TASK-12/a84f92c1e03b.../9f2c8e1a</span>
+        <span>🔒 本机确认页 / 示例任务 / 一次性确认</span>
         ${tokenBadge}
       </div>
       <div style="font-size:13.5px;color:#f1f5f9;font-weight:700;">
@@ -1371,7 +1371,7 @@
 
     const steps = shouldPass
       ? [
-          { cls: '', text: '[1/6] 校验本机来源 127.0.0.1 与一次性防伪令牌... 通过' },
+          { cls: '', text: '[1/6] 校验本机来源与一次性防伪令牌... 通过' },
           { cls: '', text: '[2/6] 检测正式环境 :8787 空闲状态并获取维护锁... 空闲，安全停服' },
           { cls: 'ok', text: '[3/6] 执行完整数据库与产物备份（backup-workbench）... 快照校验通过' },
           { cls: '', text: '[4/6] 按预览通过的同一 SHA 快进更新（git merge --ff-only a84f92c1e03b）... 完成' },
@@ -1379,7 +1379,7 @@
           { cls: 'ok', text: '[6/6] 重新拉起 :8787 → /api/health HTTP 200 → 回执落盘并自动回贴工单！[RELEASE_OK]' }
         ]
       : [
-          { cls: '', text: '[1/6] 校验本机来源 127.0.0.1 与一次性防伪令牌... 通过' },
+          { cls: '', text: '[1/6] 校验本机来源与一次性防伪令牌... 通过' },
           { cls: '', text: '[2/6] 检测正式环境 :8787 空闲状态并获取维护锁... 空闲，安全停服' },
           { cls: 'ok', text: '[3/6] 执行完整数据库与产物备份（backup-workbench）... 快照校验通过' },
           { cls: '', text: '[4/6] 快进切至候选 SHA，执行全量门禁校验...' },

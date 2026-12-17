@@ -762,7 +762,7 @@
           <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.8;">
             <li><strong>预览就绪提醒</strong>：自动部署 8799 并回贴卡片时弹窗，提示工单号与预览端口；</li>
             <li><strong>上线结果提醒</strong>：点确认上线完成后，成功弹 Info 气泡、拦截/回滚弹 Warning 气泡；</li>
-            <li><strong>随时自测命令</strong>：<code>node D:\multica-repos\_ops-tools\relay-server.mjs --test-notify</code>，7 秒自动消散不残留图标。</li>
+            <li><strong>自测命令示意</strong>：<code>node ./tools/notify.mjs --test-notify</code>，7 秒自动消散不残留图标。</li>
           </ul>
         </div>
       </div>
@@ -802,7 +802,7 @@
         <div class="rules-4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;">
           <div class="rule-card">
             <div class="rule-title">⑦ 运维工具与业务仓库彻底分家（核心治本）</div>
-            <div class="rule-desc">中继器、预览启动与发布脚本绝不混在业务代码仓里，统一搬到独立目录（如 <code>D:\multica-repos\_ops-tools\</code>）。业务 AI 小队只改业务代码，严禁派业务小队去修发布工具，彻底根治“一改工具就顶掉排队验收卡”的连环撞车。</div>
+            <div class="rule-desc">中继器、预览启动与发布脚本绝不混在业务代码仓里，统一搬到独立目录（如 <code>./tools/</code>）。业务 AI 小队只改业务代码，严禁派业务小队去修发布工具，彻底根治“一改工具就顶掉排队验收卡”的连环撞车。</div>
           </div>
           <div class="rule-card">
             <div class="rule-title">⑧ 正式站网页配置白名单自动保护与还原</div>
