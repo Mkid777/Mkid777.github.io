@@ -530,9 +530,9 @@
   <main class="page">
     <!-- Hero -->
     <section class="hero">
-      <span class="hero-kicker">基于 `vid`（抖音视频素材系统）真实 31 张工单 + `bsw` 本机实弹落地持续迭代复盘</span>
+      <span class="hero-kicker">基于抖音视频素材系统（31 张真实工单）+ 买家秀工作台本机实弹落地持续迭代复盘</span>
       <h1>如何用 Multica 带出一支「零事故、高频迭代」的 AI 研发小队？</h1>
-      <p>核心不是把 AI 当聊天机器人，而是用**管理真实研发部**的思维：先修隔离高速路与安检站，再按专长编排铁三角小队，最后把业务入口降维成“大白话聊天 + 点预览 + 点确认上线”。</p>
+      <p>核心不是把 AI 当聊天机器人，而是用<strong>管理真实研发部</strong>的思维：先修隔离高速路与安检站，再按专长编排铁三角小队，最后把业务入口降维成“大白话聊天 + 点预览 + 点确认上线”。</p>
       <div class="hero-pillars">
         <div class="pillar">
           <div class="pillar-title">① 入口降维：业务只说人话</div>
@@ -589,7 +589,7 @@
         </div>
         <div class="mini-card">
           <b>绝招 2：动静分离</b>
-          <span>服务器地址、基线标签等会变的信息放「项目描述」和仓库 `AGENTS.md`，角色指令只写“先去读它”。</span>
+          <span>服务器地址、基线标签等会变的信息放「项目描述」和仓库 <code>AGENTS.md</code>，角色指令只写“先去读它”。</span>
         </div>
         <div class="mini-card">
           <b>绝招 3：证据回执文化</b>
@@ -613,19 +613,19 @@
 
       <div class="tiers">
         <div class="tier-card tier-1">
-          <h3>第一层：开发与单测隔离（P106 `worktree`）</h3>
+          <h3>第一层：开发与单测隔离（内网隔离机 <code>worktree</code>）</h3>
           <ul>
-            <li><b>统一常驻机</b>：团队共享内网服务器 `P106`（独立系统账号），不靠个人电脑扛。</li>
-            <li><b>独立 Git worktree</b>：每个研发子单自动基于生产基线标签（如 `baseline-prod`）开独立工作副本，多 AI 并行互不覆盖。</li>
+            <li><b>统一常驻机</b>：团队共享内网服务器（独立系统账号），不靠个人电脑扛。</li>
+            <li><b>独立 Git worktree</b>：每个研发子单自动基于生产基线标签（如 <code>baseline-prod</code>）开独立工作副本，多 AI 并行互不覆盖。</li>
             <li><b>硬门禁自检</b>：提交前必须跑通语法检查、全量单测（1,167+ 项）和严格 CSP 校验。</li>
           </ul>
         </div>
         <div class="tier-card tier-2">
           <h3>第二层：隔离样例预览站（业务亲手验）</h3>
           <ul>
-            <li><b>内存样例数据</b>：预览站跑隔离样例，<b>不连生产库、不碰生产 NAS、不向真实千川写入</b>。</li>
+            <li><b>内存样例数据</b>：预览站跑隔离样例，<b>不连生产库、不碰生产 NAS、不向真实投放/外部平台写入</b>。</li>
             <li><b>顶部模拟切角色</b>：业务方点开一个网址就能一键切运营 / 设计 / 管理员 / 只读角色体验。</li>
-            <li><b>暗号触发预演</b>：领队评论独占一行 `提交预览 &lt;40位SHA&gt; &lt;路径&gt;` 自动跑生产基线叠加预演（`dry_run_ok`）。</li>
+            <li><b>暗号触发预演</b>：领队评论独占一行 <code>提交预览 &lt;40位SHA&gt; &lt;路径&gt;</code> 自动跑生产基线叠加预演（<code>dry_run_ok</code>）。</li>
           </ul>
         </div>
         <div class="tier-card tier-3">
@@ -633,7 +633,7 @@
           <ul>
             <li><b>AI 零发布权</b>：必须由项目内人工成员点「确认此版上线」，发布器才会执行上线。</li>
             <li><b>同一份文件上线</b>：发布队列直接拿刚才预演通过的同一批文件发布，杜绝“预览 A 版上线 B 版”。</li>
-            <li><b>脚本白名单锁死</b>：发布器 `relay.py` 硬禁止普通网页单改动 `sql/`、`workers/`、`package.json` 或删基线文件。</li>
+            <li><b>脚本白名单锁死</b>：发布器 <code>relay.py</code> 硬禁止普通网页单改动 <code>sql/</code>、<code>workers/</code>、<code>package.json</code> 或删基线文件。</li>
           </ul>
         </div>
       </div>
@@ -725,7 +725,7 @@
           </div>
           <h3>给聊天的领队定一个“守门闹钟”</h3>
           <p style="font-size:13.5px;color:var(--text-2);margin:6px 0 10px;">
-            这就是在 `VID-9` 任务跑完后，领队能<strong>自动回到私聊框给你发消息</strong>的真正机关（Multica 原生内置）：
+            这就是在 <code>VID-9</code> 任务跑完后，领队能<strong>自动回到私聊框给你发消息</strong>的真正机关（Multica 原生内置）：
           </p>
           <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.8;">
             <li><strong>精确命令（需 CLI <code>v0.14.2+</code>）</strong>：私聊建单后由领队在当前聊天执行 <code>multica chat wakeup create --until-issue &lt;父单&gt; --state in_review --title "..."</code>（注意不是 <code>issue wakeup</code>）；</li>
@@ -753,7 +753,7 @@
         <div class="layer-card">
           <div class="layer-head">
             <span class="pill pill-green">通道 ③ · 本机 Windows 桌面弹窗</span>
-            <span style="font-size:12px;color:var(--muted);">已落盘到 bsw 中继器</span>
+            <span style="font-size:12px;color:var(--muted);">已落盘到买家秀工作台中继器</span>
           </div>
           <h3>不用一直盯网页：中继器自动弹桌面气泡</h3>
           <p style="font-size:13.5px;color:var(--text-2);margin:6px 0 10px;">
@@ -851,7 +851,7 @@
         step: "STEP 3",
         title: "按类型拆设计子单",
         actor: "架构与界面设计（Gemini）",
-        env: "P106 独立 Git worktree（只读核对源码）",
+        env: "内网隔离机独立 Git worktree（只读核对源码）",
         input: "父单业务目标 + 仓库 AGENTS.md + 线上基线代码",
         output: "输出完整设计方案评论（菜单/交互/权限矩阵/接口契约/单测门禁），不改代码直接交棒",
         tip: "实战心法：涉及架构取舍或界面交互先出蓝图、不直接写后端；纯小后端或已有清晰方案则可跳过此步直派 Codex。"
@@ -860,7 +860,7 @@
         step: "STEP 4",
         title: "后端研发编码与自测",
         actor: "后端研发 · Codex（gpt-6.2-sol）",
-        env: "P106 独立 Git worktree",
+        env: "内网隔离机独立 Git worktree",
         input: "父单要求 + 设计子单完整方案链接 + 验收门禁清单",
         output: "产出真实 Git Commit（完整 40 位 SHA）、跑通语法检查 + 全量单测 + 严格 CSP 实测，回报父单",
         tip: "实战心法：用「证据回执」代替口头汇报——必须交出精确提交号和测试通过数字，否则领队不放行。"
@@ -869,7 +869,7 @@
         step: "STEP 5",
         title: "暗号触发预演与隔离预览",
         actor: "领队 + 自动化预演流水线",
-        env: "P106 隔离样例预览站 + 生产基线预演",
+        env: "内网隔离样例预览站 + 生产基线预演",
         input: "领队在父单评论独占一行写：「提交预览 <40位SHA> <验收路径>」",
         output: "后台自动检查红线白名单 + 生产叠加预演（dry_run_ok），在父单贴出「打开此版预览」与「确认此版上线」",
         tip: "实战心法：把触发预览做成“固定格式暗号”，让 AI 与自动化发布管道无缝衔接、零人工手动传包。"
@@ -890,7 +890,7 @@
         title: "先拆 4 步，不一口吃成胖子",
         actor: "领队 + 业务负责人",
         env: "父单 VID-9 顶层规划",
-        input: "庞大的业务需求（如：皙奈儿试点 2 店商品图片素材库）",
+        input: "庞大的业务需求（如：品牌试点 2 店商品图片素材库）",
         output: "拆成 4 步渐进计划：①纯内存隔离交互预览 → ②真实落库与 NAS 分片 → ③批量效率 → ④切流上线",
         tip: "实战心法：大需求最怕一上来就改数据库、连真实 NAS，一旦交互要大改全盘返工！先用内存样例把页面和规则磨准。"
       },
@@ -899,7 +899,7 @@
         title: "出蓝图单（VID-10）",
         actor: "架构与界面设计（Gemini）",
         env: "只读核对线上基线源码",
-        input: "父单口径 + 现网 `app.js` / `server.js` / `permissions.js` 真实约束",
+        input: "父单口径 + 现网 app.js / server.js / permissions.js 真实约束",
         output: "2.8 万字零侵入施工蓝图（含 3 个逼真样例商品 + 越权 403 测试清单 + 第 2 步扩展预留）",
         tip: "实战心法：蓝图里提前造好“齐全/缺项/驳回/无链接”的样例商品，业务打开预览一秒就能试完全流程。"
       },
@@ -907,7 +907,7 @@
         step: "阶段 ③",
         title: "落初版预览（VID-11）",
         actor: "后端研发 · Codex",
-        env: "P106 隔离预览服务",
+        env: "内网隔离预览服务",
         input: "VID-10 蓝图 + 严格 CSP / 既有测试零回归要求",
         output: "第 1 轮可点击隔离预览版，支持顶部切换管理员/设计师/运营三个角色",
         tip: "实战心法：第 1 轮先求主流程全通、零回归，不追求一次完美，马上拿给业务方上手点！"
@@ -925,9 +925,9 @@
         step: "阶段 ⑤",
         title: "对齐真实平台规格（VID-15）",
         actor: "业务实测抖店后台 + Codex 落地",
-        env: "P106 第 5 轮预览（1,187 项测试全绿）",
-        input: "业务在抖店真实后台核验的 8 分类像素/比例/体积规格与 `.psb` 大源文件需求",
-        output: "落地前后端硬拦截 + `.psb` 支持 + 8 类 ZIP 目录，预览版定稿可用于向领导汇报",
+        env: "内网第 5 轮隔离预览（1,187 项测试全绿）",
+        input: "业务在抖店真实后台核验的 8 分类像素/比例/体积规格与 .psb 大源文件需求",
+        output: "落地前后端硬拦截 + .psb 支持 + 8 类 ZIP 目录，预览版定稿可用于向领导汇报",
         tip: "实战心法：等交互和真实规格都在低成本预览里磨到 95 分，再动真实数据库和 NAS，省一半研发返工！"
       },
       {
@@ -950,7 +950,7 @@
       badgeCls: "pill-blue",
       summary: "唯一对接业务方的窗口：把口语变工单、拆子单、收证据、发预览暗号。",
       where: "运行在独立「协调目录」，不占用源码 Git worktree",
-      model: "高统筹与强指令遵循模型（如 Gemini 4 / Opus）",
+      model: "高统筹与强指令遵循模型（如 Gemini 4）",
       doList: [
         "在私聊中接业务口语需求，只追问会改变交付的 1 个关键点",
         "自动查重并建父工单，派给小队，在原聊回复可点击单号",
@@ -980,7 +980,7 @@
       badge: "方案蓝图 · 审美把关",
       badgeCls: "pill-purple",
       summary: "只读核对真实源码后出零侵入施工蓝图、权限矩阵与视觉交互规范，或直接做纯前端。",
-      where: "进入 P106 独立 Git worktree（设计子单严禁改代码）",
+      where: "进入内网隔离机独立 Git worktree（设计子单严禁改代码）",
       model: "强长上下文、强架构设计与 UI 审美模型（如 Gemini）",
       doList: [
         "只读核对线上基线源码、样式令牌与既有测试门禁",
@@ -1003,7 +1003,7 @@
       badge: "主力编码 · 门禁验证",
       badgeCls: "pill-green",
       summary: "拿到蓝图直接高质量编码、补全单元测试与越权测试，用实测证据交差。",
-      where: "P106 独立 Git worktree（自动隔离并行任务）",
+      where: "内网隔离机独立 Git worktree（自动隔离并行任务）",
       model: "强代码实现与工程测试模型（如 Codex / gpt-6.2-sol xhigh）",
       doList: [
         "严格按父单目标与架构师方案在独立 worktree 实现 API、核心逻辑与前后端联调",
@@ -1039,12 +1039,12 @@
     { id: "VID-12", phase: "feature", status: "done", title: "第 2 轮预览微调：7 项交互与权责收口", why: "【高频微调 1】按业务体验列死 7 项清单精准收口，声明“不做额外发挥”。" },
     { id: "VID-13", phase: "feature", status: "done", title: "第 3 轮预览微调：三角色侧栏一致、工具栏精简与遮罩关闭", why: "【高频微调 2】3 项精确交互微调，继承上一轮提交稳步叠加。" },
     { id: "VID-14", phase: "feature", status: "done", title: "第 4 轮预览微调：精简 7 处多余提示文案", why: "【高频微调 3】把界面打磨到极致清爽，无废话提示，全量零回归。" },
-    { id: "VID-15", phase: "feature", status: "done", title: "第 5 轮预览更新：抖店 8 分类实测规格、硬拦截与 PSB 支持", why: "【真实规格收口】结合抖店后台实测补齐 8 分类与硬拦截、支持 `.psb`，1,187 项测试全绿。" },
+    { id: "VID-15", phase: "feature", status: "done", title: "第 5 轮预览更新：抖店 8 分类实测规格、硬拦截与 PSB 支持", why: "【真实规格收口】结合抖店后台实测补齐 8 分类与硬拦截、支持 .psb，1,187 项测试全绿。" },
     { id: "VID-16~19", phase: "feature", status: "done", title: "第 6～8 轮轻预览定稿：极简换图、双视图、Split 打包与历史换回", why: "【8 轮磨刀定稿】在低成本纯内存预览里连续跑满 8 轮微调，把权责、按钮和交互打磨定稿，才开始动真数据库。" },
     { id: "VID-20", phase: "advanced", status: "done", title: "第 2 步 2A 技术架构设计：MySQL 迁移、NAS 隔离分片与流式 ZIP", why: "【大工程第 1 棒：画图纸】Gemini 只读核对两份代码基线，输出完整施工蓝图，一行代码不改直接交棒。" },
     { id: "VID-21", phase: "advanced", status: "done", title: "第 2 步 2B-1 实现：024 SQL 迁移、防覆盖同步、权限与存储底层", why: "【大工程第 2 棒：打地基】领队精确锚定 VID-20 方案评论 ID 派给 Codex，只落底层引擎与建表迁移，交出中间 SHA。" },
     { id: "VID-22", phase: "advanced", status: "done", title: "第 2 步 2B-2 实现：业务服务、22 路由、前端分片联调与全量验证", why: "【大工程第 3 棒：精装修】踩着 2B-1 版本接上 22 个真实接口与前端分片，1,212 项测试全绿，随后正式上线一期真库 MVP！" },
-    { id: "VID-23", phase: "advanced", status: "in_review", title: "方案 A 精简主档并在 P106 隔离预览导入 121 个真实产品（含 VID-24~27/31）", why: "【真实业务数据进预览】告别假样例！把 121 个真实商品精简主档导入隔离预览，一张父单连续跑完 3 轮折叠树优化。" },
+    { id: "VID-23", phase: "advanced", status: "in_review", title: "方案 A 精简主档并在内网隔离预览导入 121 个真实产品（含 VID-24~27/31）", why: "【真实业务数据进预览】告别假样例！把 121 个真实商品精简主档导入隔离预览，一张父单连续跑完 3 轮折叠树优化。" },
     { id: "VID-28", phase: "advanced", status: "in_review", title: "按产品实体 ID 复用「商品主数据」白底图作为商品识别图标（含 VID-29~30）", why: "【跨系统协同 + 5 张截图门禁】同源代理复用白底图、独立预览端口并行推进，交差附带 5 张 Chromium 严格 CSP 实测截图，领队 @黄健锐 触发收件箱验收。" }
   ];
 
